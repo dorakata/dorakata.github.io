@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prefer: A/B preference testing</title>
+  <link rel="stylesheet" href="style2.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ APP BAR ============ -->
+  <header class="app-bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+      <span class="brand-name">Prefer</span>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" type="button" data-view="setup" aria-current="page">Set up</button>
+      <button class="tab" type="button" data-view="results">Results <span class="badge" id="resultCount">0</span></button>
+    </nav>
+    <button class="btn btn-primary" type="button" id="startTestTop">Start test</button>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ SETUP ============ -->
+    <section class="view" id="view-setup" aria-labelledby="setupTitle">
+      <div class="page-head">
+        <div>
+          <h1 id="setupTitle" tabindex="-1">Set up your A/B test</h1>
+          <p class="lede">Upload two versions of a design and write your question. Then hand the screen to participants and let them pick.</p>
+        </div>
+        <div class="head-actions">
+          <span class="save-status" id="saveStatus" role="status">Saved in this browser</span>
+          <button class="btn btn-ghost btn-sm" type="button" id="resetTest">New test</button>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="stack">
+          <!-- 1. Details -->
+          <section class="card" aria-labelledby="detailsTitle">
+            <h2 class="card-title" id="detailsTitle"><span class="step">1</span> Test details</h2>
+            <div class="field">
+              <label for="testName">Test name <span class="hint">(only you see this)</span></label>
+              <input id="testName" type="text" placeholder="e.g. Checkout page: card layout vs. list layout">
+            </div>
+            <div class="field">
+              <label for="question">Question for participants</label>
+              <input id="question" type="text" placeholder="Which design do you prefer?">
+            </div>
+            <div class="field">
+              <label for="instructions">Intro message</label>
+              <textarea id="instructions" rows="3"></textarea>
+            </div>
+          </section>
+
+          <!-- 2. Designs -->
+          <section class="card" aria-labelledby="designsTitle">
+            <h2 class="card-title" id="designsTitle"><span class="step">2</span> Designs</h2>
+            <div class="design-uploads">
+
+              <div class="upload" data-variant="A">
+                <div class="upload-head">
+                  <span class="variant-chip" aria-hidden="true">A</span>
+                  <label class="sr-only" for="labelA">Name for design A</label>
+                  <input class="upload-label" id="labelA" type="text" placeholder="Design A">
+                </div>
+                <label class="dropzone" for="fileA">
+                  <input class="sr-only" id="fileA" type="file" accept="image/png, image/jpeg, image/webp, image/gif">
+                  <img class="dropzone-preview" alt="" hidden>
+                  <span class="dropzone-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <strong>Upload design A</strong>
+                    <span>Click or drag an image here<br>PNG, JPG, WebP or GIF</span>
+                  </span>
+                  <span class="dropzone-replace" aria-hidden="true">Replace image</span>
+                </label>
+                <div class="upload-foot">
+                  <span class="upload-meta"></span>
+                  <button class="btn btn-danger btn-sm remove-design" type="button" hidden>Remove</button>
+                </div>
+              </div>
+
+              <div class="upload" data-variant="B">
+                <div class="upload-head">
+                  <span class="variant-chip" aria-hidden="true">B</span>
+                  <label class="sr-only" for="labelB">Name for design B</label>
+                  <input class="upload-label" id="labelB" type="text" placeholder="Design B">
+                </div>
+                <label class="dropzone" for="fileB">
+                  <input class="sr-only" id="fileB" type="file" accept="image/png, image/jpeg, image/webp, image/gif">
+                  <img class="dropzone-preview" alt="" hidden>
+                  <span class="dropzone-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <strong>Upload design B</strong>
+                    <span>Click or drag an image here<br>PNG, JPG, WebP or GIF</span>
+                  </span>
+                  <span class="dropzone-replace" aria-hidden="true">Replace image</span>
+                </label>
+                <div class="upload-foot">
+                  <span class="upload-meta"></span>
+                  <button class="btn btn-danger btn-sm remove-design" type="button" hidden>Remove</button>
+                </div>
+              </div>
+
+            </div>
+            <p class="note">Participants never see these names. They see neutral labels, “Option 1” and “Option 2”, so the names can't sway them.</p>
+          </section>
+
+          <!-- 3. Options -->
+          <section class="card" aria-labelledby="optionsTitle">
+            <h2 class="card-title" id="optionsTitle"><span class="step">3</span> Options</h2>
+
+            <label class="toggle">
+              <input type="checkbox" role="switch" id="randomize">
+              <span class="toggle-text">
+                <strong>Randomize order</strong>
+                <span>Swap which side each design appears on, so position doesn't bias the result. Recommended.</span>
+              </span>
+            </label>
+
+            <label class="toggle">
+              <input type="checkbox" role="switch" id="followUp">
+              <span class="toggle-text">
+                <strong>Ask a follow-up question</strong>
+                <span>Find out <em>why</em> people chose what they chose.</span>
+              </span>
+            </label>
+            <div class="nested" id="followUpFields">
+              <div class="field">
+                <label for="followUpQuestion">Follow-up question</label>
+                <input id="followUpQuestion" type="text" placeholder="Why did you choose this one?">
+              </div>
+              <label class="check-inline">
+                <input type="checkbox" id="followUpRequired"> Participants must answer
+              </label>
+            </div>
+
+            <label class="toggle">
+              <input type="checkbox" role="switch" id="askParticipant">
+              <span class="toggle-text">
+                <strong>Ask for a name or participant ID</strong>
+                <span>Useful when you match answers to interview notes later.</span>
+              </span>
+            </label>
+          </section>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" aria-label="Launch">
+          <section class="card">
+            <h2 class="card-title">Ready to test?</h2>
+            <ul class="checklist" id="checklist"></ul>
+            <button class="btn btn-primary btn-block btn-lg" type="button" id="startTest">Start test</button>
+            <button class="btn btn-secondary btn-block" type="button" id="previewTest">Preview as participant</button>
+          </section>
+          <section class="card tips">
+            <h3>Tips for a fair test</h3>
+            <ul>
+              <li>Change one thing between A and B, so you know what caused the preference.</li>
+              <li>Export both designs at the same size and quality.</li>
+              <li>Aim for 20–30 participants before you trust a winner.</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PARTICIPANT RUN ============ -->
+    <section class="view run" id="view-run" hidden aria-label="Participant test">
+      <div class="run-bar">
+        <span class="preview-flag" id="previewFlag" hidden>Preview: responses aren't saved</span>
+        <span class="run-progress" id="runProgress"></span>
+        <button class="btn btn-ghost btn-sm" type="button" id="endSession">End session</button>
+      </div>
+
+      <!-- Intro -->
+      <div class="run-step" id="step-intro">
+        <div class="run-card">
+          <div class="run-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="16" rx="2"/><rect x="13.5" y="4" width="8" height="16" rx="2"/></svg>
+          </div>
+          <h1 tabindex="-1">Thanks for taking part</h1>
+          <p id="introText"></p>
+          <div class="field" id="participantField">
+            <label for="participantId">Your name or participant ID</label>
+            <input id="participantId" type="text" autocomplete="off">
+          </div>
+          <button class="btn btn-primary btn-lg" type="button" id="beginBtn">Start</button>
+        </div>
+      </div>
+
+      <!-- Choose -->
+      <div class="run-step" id="step-choose" hidden>
+        <div class="run-head">
+          <h1 id="runQuestion" tabindex="-1"></h1>
+          <p>Look at both options, then pick the one you prefer. Select an image to see it larger.</p>
+        </div>
+        <fieldset class="choices" id="choices"></fieldset>
+        <div class="run-actions">
+          <button class="btn btn-primary btn-lg" type="button" id="chooseContinue" disabled>Continue</button>
+        </div>
+      </div>
+
+      <!-- Follow-up -->
+      <div class="run-step" id="step-follow" hidden>
+        <form class="run-card" id="followForm" novalidate>
+          <div class="chosen-thumb">
+            <img id="chosenImg" alt="">
+            <span>You chose <strong id="chosenLabel"></strong></span>
+          </div>
+          <h1 tabindex="-1"><label for="reason" id="followQuestionText"></label></h1>
+          <textarea id="reason" rows="5" aria-describedby="reasonError"></textarea>
+          <p class="field-error" id="reasonError" hidden>Please add a short answer before you continue.</p>
+          <button class="btn btn-primary btn-lg" type="submit">Submit</button>
+        </form>
+      </div>
+
+      <!-- Thanks -->
+      <div class="run-step" id="step-thanks" hidden>
+        <div class="run-card center">
+          <div class="run-icon is-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h1 tabindex="-1">All done. Thank you!</h1>
+          <p>Your answer has been recorded. You can hand the device back now.</p>
+          <div class="run-card-actions">
+            <button class="btn btn-primary btn-lg" type="button" id="nextParticipant">Next participant</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="view" id="view-results" hidden aria-labelledby="resultsTitle">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow" id="resultsTestName">Untitled test</p>
+          <h1 id="resultsTitle" tabindex="-1">Results</h1>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-secondary" type="button" id="exportCsv">Export CSV</button>
+          <button class="btn btn-danger" type="button" id="clearResponses">Clear responses</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="resultsEmpty">
+        <h2>No responses yet</h2>
+        <p>Run the test with a few participants. Their choices will show up here.</p>
+        <button class="btn btn-primary" type="button" id="emptyStart">Start test</button>
+      </div>
+
+      <div class="results-stack" id="resultsBody" hidden>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Responses</div><div class="stat-value" id="statTotal">0</div></div>
+          <div class="stat"><div class="stat-label"><span class="dot dot-a"></span><span id="statALabel">Design A</span></div><div class="stat-value" id="statA">0%</div></div>
+          <div class="stat"><div class="stat-label"><span class="dot dot-b"></span><span id="statBLabel">Design B</span></div><div class="stat-value" id="statB">0%</div></div>
+          <div class="stat"><div class="stat-label">Median time to choose</div><div class="stat-value" id="statTime">–</div></div>
+        </div>
+
+        <section class="card" aria-labelledby="winnerTitle">
+          <h2 class="card-title" id="winnerTitle">Which design won?</h2>
+          <div class="split" id="split" role="img">
+            <div class="split-seg split-a" id="splitA"></div>
+            <div class="split-seg split-b" id="splitB"></div>
+          </div>
+          <div class="verdict" id="verdict"></div>
+          <div class="result-designs" id="resultDesigns"></div>
+          <p class="note" id="positionNote"></p>
+        </section>
+
+        <section class="card" aria-labelledby="reasonsTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="reasonsTitle">Why people chose</h2>
+            <div class="segmented" id="reasonFilter" role="group" aria-label="Filter reasons by design"></div>
+          </div>
+          <ul class="reasons" id="reasons"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="tableTitle">
+          <h2 class="card-title" id="tableTitle">All responses</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Participant</th><th scope="col">Chose</th><th scope="col">Shown as</th><th scope="col">Time</th><th scope="col">Reason</th><th scope="col">Date</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody id="responseRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ LIGHTBOX ============ -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightboxTitle">
+    <div class="lightbox-head">
+      <h2 id="lightboxTitle">Option 1</h2>
+      <div class="lightbox-actions">
+        <button class="btn btn-primary btn-sm" type="button" id="lightboxChoose">I prefer this one</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="lightboxClose">Close</button>
+      </div>
+    </div>
+    <div class="lightbox-body"><img id="lightboxImg" alt=""></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ---------- Storage ---------- */
+    const KEY_TEST = 'prefer.test.v1';
+    const KEY_RESP = 'prefer.responses.v1';
+
+    const store = {
+      get(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+        catch { return false; }
+      }
+    };
+
+    const DEFAULTS = {
+      name: '',
+      question: 'Which design do you prefer?',
+      instructions: "You'll see two versions of a design. There are no right or wrong answers. We're testing the designs, not you.",
+      randomize: true,
+      followUp: true,
+      followUpQuestion: 'Why did you choose this one?',
+      followUpRequired: false,
+      askParticipant: false,
+      designs: { A: { label: '', src: '' }, B: { label: '', src: '' } }
+    };
+
+    function freshTest(saved = {}) {
+      return {
+        ...DEFAULTS, ...saved,
+        designs: {
+          A: { ...DEFAULTS.designs.A, ...(saved.designs?.A || {}) },
+          B: { ...DEFAULTS.designs.B, ...(saved.designs?.B || {}) }
+        }
+      };
+    }
+
+    let test = freshTest(store.get(KEY_TEST, {}) || {});
+    let responses = store.get(KEY_RESP, []) || [];
+    let run = null;
+    let reasonFilter = 'all';
+
+    /* ---------- Helpers ---------- */
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const label = (v) => (test.designs[v].label || '').trim() || `Design ${v}`;
+    const fmtTime = (ms) => {
+      if (ms == null) return '–';
+      const s = ms / 1000;
+      if (s < 60) return `${s.toFixed(1)}s`;
+      return `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s`;
+    };
+    const median = (arr) => {
+      if (!arr.length) return null;
+      const a = [...arr].sort((x, y) => x - y), m = Math.floor(a.length / 2);
+      return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    };
+    const fmtDate = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    let toastTimer;
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3500);
+    }
+
+    /* ---------- Saving ---------- */
+    let saveTimer;
+    function saveTest() {
+      const ok = store.set(KEY_TEST, test);
+      const s = $('#saveStatus');
+      s.classList.toggle('is-error', !ok);
+      s.textContent = ok ? 'Saved in this browser' : 'Not saved: images too large for browser storage';
+      return ok;
+    }
+    function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveTest, 300); }
+    function saveResponses() {
+      if (!store.set(KEY_RESP, responses)) toast("Couldn't save to browser storage. Export a CSV before closing this tab.");
+      $('#resultCount').textContent = responses.length;
+    }
+
+    /* ---------- Views ---------- */
+    function showView(name) {
+      ['setup', 'results', 'run'].forEach(v => { $('#view-' + v).hidden = v !== name; });
+      document.body.classList.toggle('is-running', name === 'run');
+      $$('.tab').forEach(t => t.dataset.view === name ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+      if (name === 'results') renderResults();
+      window.scrollTo(0, 0);
+      if (name !== 'run') $(`#view-${name} h1`)?.focus({ preventScroll: true });
+    }
+    $$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+
+    /* ---------- Setup: text fields & toggles ---------- */
+    const textFields = { name: '#testName', question: '#question', instructions: '#instructions', followUpQuestion: '#followUpQuestion' };
+    const toggles = { randomize: '#randomize', followUp: '#followUp', followUpRequired: '#followUpRequired', askParticipant: '#askParticipant' };
+
+    function fillSetup() {
+      for (const [k, sel] of Object.entries(textFields)) $(sel).value = test[k];
+      for (const [k, sel] of Object.entries(toggles)) $(sel).checked = !!test[k];
+      $('#labelA').value = test.designs.A.label;
+      $('#labelB').value = test.designs.B.label;
+      $('#followUpFields').hidden = !test.followUp;
+      renderUploads();
+      updateChecklist();
+    }
+
+    for (const [k, sel] of Object.entries(textFields)) {
+      $(sel).addEventListener('input', e => { test[k] = e.target.value; scheduleSave(); updateChecklist(); });
+    }
+    for (const [k, sel] of Object.entries(toggles)) {
+      $(sel).addEventListener('change', e => {
+        test[k] = e.target.checked;
+        $('#followUpFields').hidden = !test.followUp;
+        saveTest();
+      });
+    }
+
+    /* ---------- Setup: image uploads ---------- */
+    const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
+    // Shrinks big images so they fit in browser storage (about 5 MB in total).
+    function downscale(file, maxW = 1600, maxH = 6000) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+          const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve({ src: c.toDataURL('image/jpeg', 0.86), w, h });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+        img.src = url;
+      });
+    }
+
+    function confirmDesignChange() {
+      return responses.length === 0 ||
+        confirm(`You already have ${responses.length} response(s) for these designs. If you change a design, those results stop being comparable. Continue?`);
+    }
+
+    async function handleFile(v, file) {
+      if (!file || !ACCEPTED.includes(file.type)) { toast('Please use a PNG, JPG, WebP or GIF image.'); return; }
+      if (!confirmDesignChange()) return;
+      try {
+        const { src, w, h } = await downscale(file);
+        test.designs[v].src = src;
+        test.designs[v].size = `${w} × ${h}px`;
+        if (!saveTest()) toast("Image added, but it's too big to save. It'll stay until you close this tab.");
+        renderUploads();
+        updateChecklist();
+      } catch {
+        toast("Couldn't read that image. Try another file.");
+      }
+    }
+
+    $$('.upload').forEach(box => {
+      const v = box.dataset.variant;
+      const input = $('input[type=file]', box);
+      const zone = $('.dropzone', box);
+
+      $('.upload-label', box).addEventListener('input', e => { test.designs[v].label = e.target.value; scheduleSave(); });
+      input.addEventListener('change', () => { handleFile(v, input.files[0]); input.value = ''; });
+
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('is-drag'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('is-drag'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('is-drag');
+        handleFile(v, e.dataTransfer.files[0]);
+      });
+
+      $('.remove-design', box).addEventListener('click', () => {
+        if (!confirmDesignChange()) return;
+        test.designs[v].src = '';
+        test.designs[v].size = '';
+        saveTest();
+        renderUploads();
+        updateChecklist();
+      });
+    });
+
+    function renderUploads() {
+      $$('.upload').forEach(box => {
+        const v = box.dataset.variant, d = test.designs[v];
+        const img = $('.dropzone-preview', box);
+        img.hidden = !d.src;
+        if (d.src) { img.src = d.src; img.alt = `Preview of ${label(v)}`; }
+        else { img.removeAttribute('src'); img.alt = ''; }
+        $('.dropzone-empty', box).hidden = !!d.src;
+        $('.dropzone', box).classList.toggle('has-image', !!d.src);
+        $('.remove-design', box).hidden = !d.src;
+        $('.upload-meta', box).textContent = d.src ? (d.size || '') : '';
+      });
+    }
+
+    function updateChecklist() {
+      const items = [
+        ['Design A uploaded', !!test.designs.A.src],
+        ['Design B uploaded', !!test.designs.B.src],
+        ['Question written', test.question.trim().length > 0]
+      ];
+      $('#checklist').innerHTML = items.map(([t, ok]) =>
+        `<li class="${ok ? 'is-done' : ''}"><span class="check" aria-hidden="true"></span>${t}<span class="sr-only">${ok ? ': done' : ': to do'}</span></li>`
+      ).join('');
+      const ready = items.every(i => i[1]);
+      ['#startTest', '#startTestTop', '#previewTest', '#emptyStart'].forEach(s => { $(s).disabled = !ready; });
+    }
+
+    $('#resetTest').addEventListener('click', () => {
+      if (!confirm('Start a new test? This clears both designs, your settings and all responses.')) return;
+      test = freshTest();
+      responses = [];
+      saveTest();
+      saveResponses();
+      fillSetup();
+      toast('New test ready.');
+    });
+
+    /* ---------- Participant run ---------- */
+    function startRun(preview) {
+      saveTest();
+      run = { preview };
+      $('#previewFlag').hidden = !preview;
+      showView('run');
+      newParticipant();
+    }
+    ['#startTest', '#startTestTop', '#emptyStart'].forEach(s => $(s).addEventListener('click', () => startRun(false)));
+    $('#previewTest').addEventListener('click', () => startRun(true));
+
+    function newParticipant() {
+      run.order = test.randomize && Math.random() < 0.5 ? ['B', 'A'] : ['A', 'B'];
+      run.choice = null;
+      run.participant = '';
+      run.decisionMs = null;
+      $('#participantId').value = '';
+      $('#reason').value = '';
+      $('#reasonError').hidden = true;
+      $('#runProgress').textContent = run.preview ? '' : `Participant ${responses.length + 1}`;
+      $('#introText').textContent = test.instructions;
+      $('#participantField').hidden = !test.askParticipant;
+      goStep('intro');
+    }
+
+    function goStep(step) {
+      ['intro', 'choose', 'follow', 'thanks'].forEach(s => { $('#step-' + s).hidden = s !== step; });
+      window.scrollTo(0, 0);
+      $(`#step-${step} h1`)?.focus({ preventScroll: true });
+    }
+
+    $('#beginBtn').addEventListener('click', () => {
+      run.participant = $('#participantId').value.trim();
+      renderChoices();
+      goStep('choose');
+      run.shownAt = performance.now();
+    });
+
+    function renderChoices() {
+      $('#runQuestion').textContent = test.question;
+      $('#choices').innerHTML = `<legend class="sr-only">${esc(test.question)}</legend>` +
+        run.order.map((v, i) => `
+          <div class="choice" data-variant="${v}">
+            <button type="button" class="choice-zoom" data-variant="${v}" data-index="${i + 1}" aria-label="Enlarge option ${i + 1}">
+              <img src="${test.designs[v].src}" alt="Option ${i + 1}">
+              <span class="zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                Enlarge
+              </span>
+            </button>
+            <label class="choice-pick">
+              <input type="radio" name="choice" value="${v}">
+              <span class="radio" aria-hidden="true"></span>
+              <span>Option ${i + 1}</span>
+            </label>
+          </div>`).join('');
+      $('#chooseContinue').disabled = true;
+    }
+
+    function selectChoice(v) {
+      run.choice = v;
+      $$('.choice').forEach(c => c.classList.toggle('is-selected', c.dataset.variant === v));
+      $(`.choice input[value="${v}"]`).checked = true;
+      $('#chooseContinue').disabled = false;
+    }
+
+    $('#choices').addEventListener('change', e => { if (e.target.name === 'choice') selectChoice(e.target.value); });
+    $('#choices').addEventListener('click', e => {
+      const z = e.target.closest('.choice-zoom');
+      if (z) openLightbox(test.designs[z.dataset.variant].src, `Option ${z.dataset.index}`, z.dataset.variant);
+    });
+
+    $('#chooseContinue').addEventListener('click', () => {
+      if (!run.choice) return;
+      run.decisionMs = Math.round(performance.now() - run.shownAt);
+      if (test.followUp) {
+        const pos = run.order.indexOf(run.choice) + 1;
+        $('#chosenImg').src = test.designs[run.choice].src;
+        $('#chosenLabel').textContent = `Option ${pos}`;
+        $('#followQuestionText').textContent = test.followUpQuestion || 'Why did you choose this one?';
+        $('#reason').required = test.followUpRequired;
+        goStep('follow');
+      } else {
+        finish('');
+      }
+    });
+
+    $('#followForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const reason = $('#reason').value.trim();
+      if (test.followUpRequired && !reason) {
+        $('#reasonError').hidden = false;
+        $('#reason').setAttribute('aria-invalid', 'true');
+        $('#reason').focus();
+        return;
+      }
+      $('#reason').removeAttribute('aria-invalid');
+      finish(reason);
+    });
+
+    function finish(reason) {
+      if (!run.preview) {
+        responses.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          participant: run.participant,
+          choice: run.choice,
+          position: run.order.indexOf(run.choice) + 1,
+          decisionMs: run.decisionMs,
+          reason,
+          at: new Date().toISOString()
+        });
+        saveResponses();
+      }
+      goStep('thanks');
+    }
+
+    $('#nextParticipant').addEventListener('click', newParticipant);
+    $('#endSession').addEventListener('click', () => {
+      const wasPreview = run?.preview;
+      run = null;
+      showView(wasPreview ? 'setup' : 'results');
+    });
+
+    /* ---------- Lightbox ---------- */
+    let lightboxVariant = null;
+    function openLightbox(src, title, chooseVariant) {
+      $('#lightboxImg').src = src;
+      $('#lightboxImg').alt = title;
+      $('#lightboxTitle').textContent = title;
+      lightboxVariant = chooseVariant || null;
+      $('#lightboxChoose').hidden = !chooseVariant;
+      $('#lightbox').showModal();
+    }
+    $('#lightboxClose').addEventListener('click', () => $('#lightbox').close());
+    $('#lightboxChoose').addEventListener('click', () => { selectChoice(lightboxVariant); $('#lightbox').close(); });
+    $('#lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') $('#lightbox').close(); });
+
+    /* ---------- Results ---------- */
+    // Exact two-tailed binomial test against a 50/50 split.
+    function pValue(k, n) {
+      if (!n) return 1;
+      const lf = [0];
+      for (let i = 1; i <= n; i++) lf[i] = lf[i - 1] + Math.log(i);
+      const pmf = i => Math.exp(lf[n] - lf[i] - lf[n - i] - n * Math.LN2);
+      let tail = 0;
+      for (let i = 0; i <= Math.min(k, n - k); i++) tail += pmf(i);
+      return Math.min(1, 2 * tail);
+    }
+    const fmtP = p => p < 0.001 ? '< 0.001' : p.toFixed(3);
+
+    function renderResults() {
+      const n = responses.length;
+      $('#resultCount').textContent = n;
+      $('#resultsTestName').textContent = test.name.trim() || 'Untitled test';
+      $('#resultsEmpty').hidden = n > 0;
+      $('#resultsBody').hidden = n === 0;
+      $('#exportCsv').disabled = $('#clearResponses').disabled = n === 0;
+      if (!n) return;
+
+      const a = responses.filter(r => r.choice === 'A').length, b = n - a;
+      const pa = Math.round((a / n) * 100), pb = 100 - pa;
+
+      // Stats
+      $('#statTotal').textContent = n;
+      $('#statALabel').textContent = label('A');
+      $('#statBLabel').textContent = label('B');
+      $('#statA').textContent = pa + '%';
+      $('#statB').textContent = pb + '%';
+      $('#statTime').textContent = fmtTime(median(responses.map(r => r.decisionMs).filter(x => x != null)));
+
+      // Split bar
+      const sa = $('#splitA'), sb = $('#splitB');
+      sa.hidden = a === 0; sb.hidden = b === 0;
+      sa.style.flexBasis = (a / n) * 100 + '%';
+      sb.style.flexBasis = (b / n) * 100 + '%';
+      sa.textContent = pa >= 12 ? `${label('A')} · ${pa}%` : '';
+      sb.textContent = pb >= 12 ? `${pb}% · ${label('B')}` : '';
+      $('#split').setAttribute('aria-label', `${label('A')}: ${a} votes (${pa}%). ${label('B')}: ${b} votes (${pb}%).`);
+
+      // Verdict
+      const winner = a > b ? 'A' : b > a ? 'B' : null;
+      const p = pValue(a, n);
+      const v = $('#verdict');
+      let text, strong = false;
+      if (!winner) {
+        text = `It's a tie so far: ${a} vs. ${b}. Keep testing, or read the reasons below for clues.`;
+      } else if (n < 10) {
+        text = `Early signal: <strong>${esc(label(winner))}</strong> leads with ${winner === 'A' ? pa : pb}%. With only ${n} response${n > 1 ? 's' : ''}, aim for at least 20–30 before you call a winner.`;
+      } else if (p < 0.05) {
+        strong = true;
+        text = `<strong>${esc(label(winner))}</strong> is the clear preference. ${winner === 'A' ? a : b} of ${n} participants chose it, which is statistically significant (p = ${fmtP(p)}).`;
+      } else {
+        text = `<strong>${esc(label(winner))}</strong> leads with ${winner === 'A' ? pa : pb}%, but that's not a clear winner yet (p = ${fmtP(p)}). More responses will tell you if the lead holds.`;
+      }
+      v.classList.toggle('is-strong', strong);
+      v.innerHTML = `<span class="verdict-icon" aria-hidden="true">${strong ? '✓' : 'i'}</span><p>${text}</p>`;
+
+      // Design cards
+      $('#resultDesigns').innerHTML = ['A', 'B'].map(k => {
+        const count = k === 'A' ? a : b, pct = k === 'A' ? pa : pb;
+        const isWinner = strong && winner === k;
+        return `
+          <figure class="result-design ${isWinner ? 'is-winner' : ''}">
+            <button type="button" class="result-thumb" data-variant="${k}" aria-label="Enlarge ${esc(label(k))}">
+              ${test.designs[k].src ? `<img src="${test.designs[k].src}" alt="">` : ''}
+            </button>
+            <figcaption class="result-meta">
+              <span class="variant-chip sm ${k === 'B' ? 'is-b' : ''}" aria-hidden="true">${k}</span>
+              <strong>${esc(label(k))}</strong>
+              ${isWinner ? '<span class="winner-badge">Winner</span>' : ''}
+              <span class="result-pct">${count} · ${pct}%</span>
+            </figcaption>
+          </figure>`;
+      }).join('');
+
+      // Position bias
+      const firstPicks = responses.filter(r => r.position === 1).length;
+      $('#positionNote').textContent = test.randomize
+        ? `Position check: ${Math.round((firstPicks / n) * 100)}% of participants picked whichever design was shown first. If that's far from 50%, position may be influencing choices.`
+        : 'Order randomization is off, so A is always shown first. Turn it on in setup to rule out position bias.';
+
+      renderReasonFilter(a, b);
+      renderReasons();
+      renderTable();
+    }
+
+    $('#resultDesigns').addEventListener('click', e => {
+      const t = e.target.closest('.result-thumb');
+      if (t && test.designs[t.dataset.variant].src) openLightbox(test.designs[t.dataset.variant].src, label(t.dataset.variant));
+    });
+
+    function renderReasonFilter() {
+      const withReason = r => !!r.reason;
+      const count = k => responses.filter(r => withReason(r) && (k === 'all' || r.choice === k)).length;
+      const opts = [['all', 'All'], ['A', label('A')], ['B', label('B')]];
+      $('#reasonFilter').innerHTML = opts.map(([k, t]) =>
+        `<button type="button" data-filter="${k}" aria-pressed="${reasonFilter === k}">${esc(t)} <span class="count">${count(k)}</span></button>`
+      ).join('');
+    }
+    $('#reasonFilter').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      reasonFilter = b.dataset.filter;
+      renderReasonFilter();
+      renderReasons();
+    });
+
+    function renderReasons() {
+      const list = responses.filter(r => r.reason && (reasonFilter === 'all' || r.choice === reasonFilter)).slice().reverse();
+      $('#reasons').innerHTML = list.length
+        ? list.map(r => `
+            <li class="reason">
+              <span class="variant-chip sm ${r.choice === 'B' ? 'is-b' : ''}" title="${esc(label(r.choice))}">${r.choice}</span>
+              <div>
+                <blockquote>“${esc(r.reason)}”</blockquote>
+                <div class="reason-meta">${r.participant ? esc(r.participant) + ' · ' : ''}chose ${esc(label(r.choice))} · ${fmtDate(r.at)}</div>
+              </div>
+            </li>`).join('')
+        : `<li class="reasons-empty">No written reasons ${reasonFilter === 'all' ? 'yet' : 'for this design yet'}.</li>`;
+    }
+
+    function renderTable() {
+      $('#responseRows').innerHTML = responses.map((r, i) => `
+        <tr>
+          <td class="num">${i + 1}</td>
+          <td>${r.participant ? esc(r.participant) : '<span class="muted">–</span>'}</td>
+          <td><span class="pill ${r.choice === 'B' ? 'is-b' : ''}">${esc(label(r.choice))}</span></td>
+          <td class="num">Option ${r.position}</td>
+          <td class="num">${fmtTime(r.decisionMs)}</td>
+          <td class="reason-cell">${r.reason ? esc(r.reason) : '<span class="muted">–</span>'}</td>
+          <td class="num">${fmtDate(r.at)}</td>
+          <td><button type="button" class="icon-btn" data-delete="${r.id}" aria-label="Delete response ${i + 1}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          </button></td>
+        </tr>`).join('');
+    }
+    $('#responseRows').addEventListener('click', e => {
+      const b = e.target.closest('[data-delete]');
+      if (!b || !confirm('Delete this response?')) return;
+      responses = responses.filter(r => r.id !== b.dataset.delete);
+      saveResponses();
+      renderResults();
+    });
+
+    $('#clearResponses').addEventListener('click', () => {
+      if (!confirm(`Delete all ${responses.length} responses? This can't be undone. Export a CSV first if you need them.`)) return;
+      responses = [];
+      saveResponses();
+      renderResults();
+    });
+
+    $('#exportCsv').addEventListener('click', () => {
+      const rows = [['#', 'participant', 'variant', 'design_name', 'shown_as', 'decision_seconds', 'reason', 'timestamp']];
+      responses.forEach((r, i) => rows.push([
+        i + 1, r.participant, r.choice, label(r.choice), `Option ${r.position}`,
+        r.decisionMs != null ? (r.decisionMs / 1000).toFixed(1) : '', r.reason, r.at
+      ]));
+      const csv = rows.map(row => row.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = ((test.name || 'preference-test').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'preference-test') + '-results.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    /* ---------- Init ---------- */
+    fillSetup();
+    $('#resultCount').textContent = responses.length;
+  })();
+  </script>
+</body>
+</html>
