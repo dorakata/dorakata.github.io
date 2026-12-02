@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Anatomy of a Dream</title>
+<style>
+:root{
+  --bg:#07090a;--fg:#c9c0ad;--muted:#6e7872;--ink:#2d3338;
+  --bone:#e4ddcb;--bone-dim:#b6ae9b;--steel:#aab4b6;
+  --blood:#8e1b20;--blood-glow:rgba(170,30,36,.55);
+  --trk-wide:.34em;--trk:.16em;
+  --face-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --face-doc:"Courier New",Courier,monospace;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --w:min(calc(100vw - 16px),1140px,calc((100dvh - 118px) * 1.6));
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;
+  font-family:var(--face-display);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:5px}
+.bar{width:var(--w);display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted)}
+#top{justify-content:space-between;min-height:22px}
+#loc{font:italic 13px/1 var(--face-display);letter-spacing:var(--trk);color:var(--fg);text-transform:lowercase}
+button.txt{background:none;border:0;font:11.5px/1 var(--face-doc);letter-spacing:var(--trk-wide);
+  text-transform:uppercase;color:var(--muted);padding:5px 2px;cursor:pointer;transition:color .18s,text-shadow .18s}
+button.txt:hover{color:var(--bone);text-shadow:0 0 10px var(--blood-glow)}
+button:focus-visible{outline:1px solid #e0d6c0;outline-offset:2px}
+#frame{position:relative;width:var(--w);aspect-ratio:1000/625;background:#070807;overflow:hidden;
+  box-shadow:0 0 0 1px #1d1f1d,0 26px 70px #000}
+#stage,#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grain{position:absolute;inset:-50%;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.3s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-6%,4%)}50%{transform:translate(5%,-5%)}75%{transform:translate(-4%,6%)}100%{transform:translate(0,0)}}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 50% 45%,rgba(140,10,18,.8),rgba(40,0,3,0) 70%)}
+#flash.on{animation:fl .8s ease-out}
+@keyframes fl{0%{opacity:0}10%{opacity:1}40%{opacity:.2}60%{opacity:.7}100%{opacity:0}}
+#dlgwrap{position:absolute;inset:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 3.4% 3.4%}
+#dlgwrap[hidden]{display:none}
+#dlg{width:100%;background:linear-gradient(180deg,rgba(9,11,12,.95),rgba(5,7,8,.97));
+  border:1px solid rgba(120,128,120,.22);border-left:2px solid var(--blood);
+  padding:.95em 1.3em 1em;font-size:clamp(13px,1.72vw,19px);line-height:1.52;color:#d6ccb6;min-height:4.3em;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 -14px 40px rgba(0,0,0,.6)}
+#dlg::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:2px;background:var(--blood);
+  box-shadow:0 0 12px var(--blood-glow);animation:bar 5.5s ease-in-out infinite}
+@keyframes bar{0%,100%{opacity:1}48%{opacity:.35}52%{opacity:.9}}
+#dlg.doc{font-family:var(--face-doc);font-size:clamp(12px,1.5vw,16.5px);letter-spacing:.04em;color:#cbc2a8;border-left-color:var(--steel)}
+#dlg.doc::before{background:var(--steel);box-shadow:0 0 10px rgba(170,180,182,.4)}
+#dlg.quote{font-style:italic;color:#e8dcc2;text-shadow:0 0 18px rgba(142,27,32,.25)}
+#dlg.them{border-left-color:#5d7f86;color:#dfe6e2;font-style:italic}
+#dlg.them::before{background:#5d7f86;box-shadow:0 0 12px rgba(93,127,134,.5)}
+#dlgMore{position:absolute;right:.75em;bottom:.35em;font-size:.72em;color:var(--muted);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+#bottom{justify-content:space-between;min-height:54px;flex-wrap:nowrap}
+#inv{display:flex;gap:7px;flex:0 0 auto}
+.slot{position:relative;width:46px;height:46px;flex:0 0 auto;border:0;border-radius:11px;padding:7px;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(160deg,#ded2b4 0%,#cdbf9e 55%,#bdae8c 100%);
+  box-shadow:0 2px 0 #6b6252,0 3px 6px rgba(0,0,0,.55)}
+.slot::after{content:"";position:absolute;inset:5px;border:1.5px solid rgba(255,252,240,.55);border-radius:6px;pointer-events:none}
+.slot::before{content:"";position:absolute;inset:0;border-radius:11px;border:1.5px solid rgba(54,48,36,.55);pointer-events:none}
+.slot svg{width:100%;height:100%;position:relative;z-index:1}
+.slot.empty{cursor:default;background:linear-gradient(160deg,#cfc3a6 0%,#c0b293 55%,#b1a384 100%);opacity:.92}
+.slot.sel{background:linear-gradient(160deg,#5f8a5c 0%,#4b7349 55%,#3d6240 100%);box-shadow:0 2px 0 #2c3f2c,0 0 14px rgba(96,150,96,.5)}
+.slot.flash{animation:fsh 1s 3}
+@keyframes fsh{50%{background:linear-gradient(160deg,#efe6c8 0%,#e4d8b4 55%,#d6c79e 100%)}}
+#desc{flex:1 1 auto;min-width:0;max-height:3.6em;overflow:hidden;
+  font:italic 12.5px/1.2 var(--face-display);color:var(--bone-dim);
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#back{flex:0 0 auto;white-space:nowrap;font-size:9.5px;letter-spacing:.18em;max-width:30%}
+#stage [data-act]{cursor:pointer}
+#stage .hot{transition:filter .18s}
+#stage .hot:hover{filter:brightness(1.3)}
+/* hold SPACE: every clickable spot gets a soft glowing outline */
+.hl{fill:#f4fbe8;fill-opacity:.14;stroke:#f4fbe8;stroke-opacity:.85;stroke-width:2;stroke-dasharray:6 4;opacity:0;pointer-events:none;transition:opacity .15s}
+body.reveal .hl{opacity:1}
+.pulse{animation:pulse 1.7s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ttl{font:400 58px var(--face-doc);letter-spacing:.14em;fill:#eae4d4}
+.body{font:13px var(--face-doc);letter-spacing:.2em;fill:#9b958a;text-transform:uppercase}
+.menuG{cursor:pointer}
+.menuG .mt{font:14px var(--face-doc);letter-spacing:.24em;fill:#cfc8b8;text-transform:uppercase;transition:fill .15s}
+.menuG .mk{font:14px var(--face-doc);fill:#8e1b20;opacity:0;transition:opacity .15s}
+.menuG:hover .mt{fill:#fff8e8}
+.menuG:hover .mk{opacity:1}
+.endT{font:400 36px var(--face-display);letter-spacing:var(--trk-wide);fill:#d4cab4;text-anchor:middle}
+.endS{font:italic 22px var(--face-display);letter-spacing:.03em;fill:#9aa29b;text-anchor:middle}
+.endNext{cursor:pointer}
+.endNext:hover .endNextT{fill:#f2e9d4}
+.endNextT{font:15px var(--face-doc);letter-spacing:var(--trk-wide);fill:#d4cab4;text-anchor:end;text-transform:uppercase}
+.pt{font:600 20px var(--face-display);letter-spacing:var(--trk-wide);fill:#24201a;text-anchor:middle;text-transform:uppercase}
+.pt-sh{font:600 20px var(--face-display);letter-spacing:var(--trk-wide);fill:#fff;opacity:.45;text-anchor:middle;text-transform:uppercase}
+.ps{font:italic 14.5px var(--face-display);letter-spacing:.04em;fill:#4e483c;text-anchor:middle}
+.btnG{cursor:pointer}
+.btnG .bp{fill:#15191b;stroke:#05080a;stroke-width:1.5;transition:fill .18s}
+.btnG .bi{fill:none;stroke:rgba(142,27,32,.55);stroke-width:1;transition:stroke .18s}
+.btnG .bt{font:600 14px var(--face-display);letter-spacing:var(--trk-wide);fill:#cfc6b2;text-anchor:middle;text-transform:uppercase;transition:fill .18s}
+.btnG .bk{fill:var(--blood);opacity:.85;transition:opacity .18s}
+.btnG .bgl{fill:var(--blood);opacity:0;transition:opacity .22s}
+.btnG:hover .bp{fill:#22100f}
+.btnG:hover .bi{stroke:rgba(200,50,54,.9)}
+.btnG:hover .bt{fill:#f2e9d4}
+.btnG:hover .bgl{opacity:.26}
+.btnG.ghost .bp{fill:#0d1113}
+.btnG.ghost .bi{stroke:rgba(170,180,182,.4)}
+.tw{font:13.5px var(--face-doc);letter-spacing:.03em;fill:#2a2620}
+.ti{font:italic 14px Georgia,serif;fill:#3c372d}
+.cap{font:italic 12.5px var(--face-display);fill:#2a2620;text-anchor:middle}
+.lbl{font:600 10.5px var(--face-doc);letter-spacing:var(--trk);fill:#2a2620;text-anchor:middle;text-transform:uppercase}
+/* notebook: free-text notes the player can open from the inventory at any time */
+#nb{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:3%;background:rgba(4,6,7,.72)}
+#nb[hidden]{display:none}
+/* family photo close-up: found in the wall cabinet of room 0319, reopened from the inventory; click anywhere to close */
+#ph{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(4,6,7,.82);cursor:pointer;perspective:1400px}
+#ph[hidden]{display:none}
+/* the photo is a 3D card: drag it to turn it, click it to flip it over. The back has Alan's handwritten confession */
+#phCard{position:relative;height:88%;aspect-ratio:1696/2528;transform-style:preserve-3d;cursor:grab;touch-action:none;container-type:size}
+#phCard.drag{cursor:grabbing}
+#phCard .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#phCard .front img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 40px #000);pointer-events:none}
+#phCard .back{transform:rotateY(180deg);border-radius:3.5%;padding:9% 10% 8%;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.35),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,40,.25),transparent 55%),linear-gradient(170deg,#ebe1c8,#d8c9a6);
+  box-shadow:0 18px 40px #000,inset 0 0 0 1px rgba(80,60,30,.35),inset 0 0 40px rgba(110,80,30,.25)}
+#phCard .note{white-space:pre-line;transform:rotate(-1.2deg);color:#26304d;
+  font:2.35cqh/1.5 "Segoe Script","Bradley Hand","Brush Script MT",cursive}
+#phCard .note .sig{display:block;text-align:right;margin-top:.6em}
+#phHint{position:absolute;bottom:2.2%;left:0;right:0;text-align:center;pointer-events:none;
+  font:11px var(--face-doc);letter-spacing:var(--trk);text-transform:uppercase;color:#8a9290}
+#nbPage{position:relative;width:min(560px,92%);height:92%;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#e9e2cf,#ddd4bd);border-radius:4px 10px 10px 4px;
+  box-shadow:0 0 0 1px #6b6252,0 20px 50px #000;border-left:14px solid #3a2f26}
+#nbHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px 22px;
+  border-bottom:1px solid rgba(142,27,32,.45);font:600 13px var(--face-doc);letter-spacing:var(--trk-wide);text-transform:uppercase;color:#3a342a}
+#nbClose{color:#6b6252}
+#nbClose:hover{color:#24201a;text-shadow:none}
+#nbText{flex:1 1 auto;width:100%;resize:none;border:0;outline:0;margin:0;padding:6px 16px 14px 22px;
+  background:repeating-linear-gradient(180deg,transparent 0 25px,rgba(70,90,110,.28) 25px 26px);background-attachment:local;
+  font:italic 16px/26px var(--face-display);color:#24201a;-webkit-user-select:text;user-select:text}
+#nbText::placeholder{color:#8a8170}
+#nbVerse{margin:0;padding:12px 16px 6px 22px;white-space:pre-line;
+  font:22px/1.25 "Segoe Script","Bradley Hand","Brush Script MT",cursive;color:#24304a;transform:rotate(-.6deg)}
+#dlgwrap{z-index:6}
+/* ---------- ending cinematics: #fx overlay sits above the stage, below the dialogue ---------- */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#fx.crash,#fx.eyes{pointer-events:auto}
+/* no car shown: only its light, spilling in from the left along the road and growing brighter as it closes in */
+#fx .glare{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;transform-origin:0 88%;
+  background:radial-gradient(ellipse 75% 60% at 0% 88%,rgba(255,248,226,.95) 0,rgba(255,242,210,.5) 35%,rgba(255,238,200,.15) 65%,rgba(255,238,200,0) 85%);
+  animation:glare 2.4s cubic-bezier(.5,0,1,1) forwards}
+@keyframes glare{0%{opacity:0;transform:translateX(-35%) scale(.6)}25%{opacity:.25}100%{opacity:.95;transform:translateX(0) scale(1.4)}}
+/* impact: white flash, then black that holds */
+#fx .hit{position:absolute;inset:0;background:#fff;animation:hit 1.4s forwards}
+@keyframes hit{0%{background:rgba(255,255,255,1)}7%{background:rgba(255,255,255,.3)}16%{background:rgba(255,255,255,.75)}26%{background:rgba(20,0,0,.55)}36%{background:rgba(0,0,0,.4)}55%,100%{background:#000}} /* see-through flashes so the shake shows, then black */
+#stage.shake{animation:shake .75s linear}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-28px,16px) rotate(-2.4deg) scale(1.04)}22%{transform:translate(24px,-20px) rotate(2deg) scale(1.05)}
+  36%{transform:translate(-18px,12px) rotate(-1.2deg)}50%{transform:translate(12px,-8px) rotate(.8deg)}66%{transform:translate(-7px,5px)}82%{transform:translate(3px,-2px)}}
+/* shattered vision after the impact, and a faint red pulse with the failing heartbeat */
+#fx .crack{position:absolute;inset:0;width:100%;height:100%;animation:crackFade 3.4s ease-out forwards}
+@keyframes crackFade{0%,8%{opacity:1}100%{opacity:0}}
+#fx .bloodPulse{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 28%,rgba(120,0,0,.6) 100%);
+  opacity:0;animation:redPulse 4.4s ease-in-out .9s forwards}
+@keyframes redPulse{0%{opacity:0}12%{opacity:.9}26%{opacity:.25}44%{opacity:.7}60%{opacity:.15}78%{opacity:.4}100%{opacity:0}}
+/* end screen text fades in slowly */
+.endFade{opacity:0;animation:endIn 3.5s ease forwards}
+@keyframes endIn{to{opacity:1}}
+@keyframes endOut{from{opacity:1}to{opacity:0}}
+/* waking up again: eyelids open with a heavy blink, the room comes into focus */
+#fx .lid{position:absolute;left:-15%;right:-15%;height:58%;background:#000}
+#fx .lid.top{top:0;border-radius:0 0 50% 50%/0 0 42% 42%;animation:lidT 4.4s ease-in-out forwards}
+#fx .lid.bot{bottom:0;border-radius:50% 50% 0 0/42% 42% 0 0;animation:lidB 4.4s ease-in-out forwards}
+@keyframes lidT{0%,8%{transform:translateY(0)}28%{transform:translateY(-24%)}38%{transform:translateY(0)}58%{transform:translateY(-48%)}66%{transform:translateY(-34%)}100%{transform:translateY(-110%)}}
+@keyframes lidB{0%,8%{transform:translateY(0)}28%{transform:translateY(24%)}38%{transform:translateY(0)}58%{transform:translateY(48%)}66%{transform:translateY(34%)}100%{transform:translateY(110%)}}
+#stage.waking{animation:wakeBlur 5s ease-out forwards}
+@keyframes wakeBlur{0%{filter:blur(12px) brightness(.5)}60%{filter:blur(5px) brightness(.8)}100%{filter:none}}
+/* while the dizzy spell plays nothing is clickable: plain cursor, dimmed bottom bar */
+body.busy #stage,body.busy #stage [data-act],body.busy #bottom,body.busy #bottom *{cursor:default!important}
+body.busy #bottom{opacity:.35;transition:opacity .6s}
+@media (prefers-reduced-motion:reduce){#grain,.pulse,#flash.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top" class="bar"><span id="loc"></span><span><button id="snd" class="txt">Sound on</button></span></div>
+  <div id="frame"><div id="stage"></div><div id="grain"></div><div id="flash"></div><div id="fx"></div>
+    <div id="dlgwrap" hidden><div id="dlg"><span id="dlgText"></span><span id="dlgMore">&#9662;</span></div></div>
+    <div id="ph" hidden>
+      <div id="phCard">
+        <div class="face front"><img src="img/family.png" alt="Family image" draggable="false"></div>
+        <div class="face back"><p class="note">Lena,
+
+If you find this, I'm sorry. I couldn't say it to your face.
+
+Tomorrow the doctors will take one memory away from me. I asked for it myself. Nobody made me.
+
+All you need to know is that I can't live with it anymore. I did something unforgivable. I was too scared of the consequences, of losing my life, so I never told anyone. It was one mistake. I can't sleep, I can't work, I can't look at you or your mother. I stopped being your dad a long time ago because of this.
+
+Maybe without it I can be him again.
+
+If something goes wrong and I forget other things as a result, please know that I will be alright. A lot better than now, at least.<span class="sig">Dad
+19.11.2026</span></p></div>
+      </div>
+    </div>
+    <div id="nb" hidden><div id="nbPage">
+      <div id="nbHead"><span>Notebook</span><button id="nbClose" class="txt">Close</button></div>
+      <p id="nbVerse">I am a world before I am a man
+I was a creature before I could stand
+I will remember before I forget
+Before I forget that</p>
+      <textarea id="nbText" spellcheck="false" placeholder="Write down anything you want to remember..."></textarea>
+    </div></div>
+  </div>
+  <div id="bottom" class="bar"><div id="inv"></div><div id="desc"></div><button id="back" class="txt"></button></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),dlgwrap=$('#dlgwrap'),dlg=$('#dlg'),dtext=$('#dlgText'),invEl=$('#inv'),
+      descEl=$('#desc'),backEl=$('#back'),locEl=$('#loc'),sndEl=$('#snd'),bottomEl=$('#bottom');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function wrapLines(str,max){const w=String(str).split(' '),out=[];let l='';w.forEach(x=>{if((l+' '+x).trim().length>max&&l){out.push(l.trim());l=x;}else l+=' '+x;});if(l.trim())out.push(l.trim());return out;}
+function T(str,x,y,max,lh,cls,anchor){const ls=wrapLines(str,max);return `<text x="${x}" y="${y}" class="${cls||''}"${anchor?` text-anchor="${anchor}"`:''}>${ls.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(l)}</tspan>`).join('')}</text>`;}
+
+/* ---------- state ---------- */
+const SAVE='anatomy-dream-v3';
+const fresh=()=>({scene:'title',done:[],items:[],flags:{},sel:null});
+let S=fresh();
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function load(){try{const r=localStorage.getItem(SAVE);return r?JSON.parse(r):null;}catch(e){return null;}}
+function wipe(){try{localStorage.removeItem(SAVE);}catch(e){}}
+
+/* ---------- audio ---------- */
+const AU={c:null,m:null,on:true,nb:null,
+  init(){if(this.c){if(this.c.state==='suspended')this.c.resume();return;}
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    const c=this.c=new C();this.m=c.createGain();this.m.gain.value=this.on?.7:0;this.m.connect(c.destination);
+    const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;this.nb=b;this.drone();},
+  drone(){const c=this.c,g=c.createGain();g.gain.value=.04;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;f.Q.value=6;
+    [52,52.6,78].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start();});
+    const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.04;lg.gain.value=80;l.connect(lg);lg.connect(f.frequency);l.start();
+    f.connect(g);g.connect(this.m);
+    const n=c.createBufferSource();n.buffer=this.nb;n.loop=true;const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=4800;nf.Q.value=.6;
+    const ng=c.createGain();ng.gain.value=.008;n.connect(nf);nf.connect(ng);ng.connect(this.m);n.start();},
+  env(node,t,a,peak,dec){const g=this.c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);node.connect(g);g.connect(this.m);},
+  tone(f,dur,type,vol,delay){if(!this.c)return;const t=this.c.currentTime+(delay||0);const o=this.c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f,t);this.env(o,t,.01,vol||.1,dur);o.start(t);o.stop(t+dur+.05);},
+  click(){this.tone(1050,.03,'square',.02);},
+  /* text being written out: a soft, slightly random typewriter key - a dry clack with a little thump under it */
+  tick(){if(!this.c)return;const r=Math.random();
+    this.nz('bandpass',2400+r*1600,2.5,.03+r*.02,.001,.016);this.nz('lowpass',380,1,.035,.001,.022);
+    if(r<.08)this.nz('bandpass',5200,6,.012,.001,.03,.02);},  /* now and then a faint metallic ping, like the type bar */
+  /* paper crinkle: a short, bright burst of filtered noise (smoothing out the crumpled report) */
+  crinkle(){if(!this.c)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),d=.03+Math.random()*.07;
+    s.buffer=this.nb;f.type='bandpass';f.frequency.value=2500+Math.random()*3500;f.Q.value=1.4;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05+Math.random()*.06,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    s.connect(f);f.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+d+.02);},
+  /* ---- small sound effects (all synthesised) ---- */
+  /* filtered noise burst: the building block for most foley below */
+  nz(type,f,q,vol,att,dec,delay){if(!this.c)return;const c=this.c,t=c.currentTime+(delay||0),s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+    s.buffer=this.nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);
+    s.connect(fl);fl.connect(g);g.connect(this.m);s.start(t,Math.random()*1.5);s.stop(t+att+dec+.05);},
+  paper(){for(let i=0;i<6;i++)this.nz('bandpass',1800+Math.random()*3000,1.2,.04+Math.random()*.05,.01,.05+Math.random()*.08,i*.06+Math.random()*.04);}, /* picking up / unfolding a sheet */
+  steps(n,d){for(let i=0;i<(n||3);i++){const t=(d||0)+i*.42;this.nz('lowpass',320,1,.25,.005,.09,t);this.tone(70,.08,'sine',.12,t);this.nz('highpass',3000,.7,.02,.002,.03,t+.01);}},
+  /* door: handle click, a creak as it swings, a few footsteps, then it thuds shut behind you */
+  door(){this.sample('open.mp3',()=>this.doorSynth());}, /* opening a door: the recording noises/open.mp3 (generated sound below if it can't play) */
+  doorSynth(){if(!this.c)return;this.nz('bandpass',3200,8,.12,.002,.03);this.tone(1800,.03,'square',.02,.01);
+    const c=this.c,t=c.currentTime+.1,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(160,t);o.frequency.linearRampToValueAtTime(260,t+.5);o.frequency.linearRampToValueAtTime(190,t+.9);
+    l.frequency.value=23;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);f.type='bandpass';f.frequency.value=900;f.Q.value=6;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+.95);
+    o.connect(f);f.connect(g);g.connect(this.m);o.start(t);l.start(t);o.stop(t+1);l.stop(t+1);
+    this.steps(3,.5);this.nz('lowpass',180,1,.35,.005,.25,1.6);this.tone(55,.25,'sine',.15,1.6);},
+  /* locked door: grab the metal handle, push it down (spring squeaks), shove the door three times - each time the latch
+     bolt knocks against the strike plate and the wooden door thuds in its frame - then let go and the handle snaps back up */
+  locked(){if(!this.c)return;const c=this.c,t=c.currentTime;
+    this.nz('bandpass',3600,8,.06,.001,.02);                                   /* fingers on the handle */
+    const sp=c.createOscillator(),sf=c.createBiquadFilter(),sg=c.createGain(); /* handle spring squeak going down */
+    sp.type='sawtooth';sp.frequency.setValueAtTime(620,t+.04);sp.frequency.linearRampToValueAtTime(940,t+.17);
+    sf.type='bandpass';sf.frequency.value=1500;sf.Q.value=12;sg.gain.setValueAtTime(.0001,t+.04);sg.gain.exponentialRampToValueAtTime(.025,t+.08);sg.gain.exponentialRampToValueAtTime(.0001,t+.19);
+    sp.connect(sf);sf.connect(sg);sg.connect(this.m);sp.start(t+.04);sp.stop(t+.2);
+    [.22,.47,.69].forEach((d,i)=>{const v=1-i*.18;                              /* three shoves, each a bit weaker */
+      this.nz('lowpass',230,1.2,.32*v,.004,.1,d);this.tone(85,.09,'sine',.14*v,d);      /* wooden door thud in the frame */
+      this.nz('bandpass',2100,12,.16*v,.001,.025,d+.005);this.nz('bandpass',2600,12,.1*v,.001,.02,d+.025); /* latch bolt clacking on the strike plate */
+      this.nz('bandpass',900,4,.05*v,.01,.06,d+.03);});                                 /* a little wood/hinge rattle */
+    this.nz('bandpass',2900,6,.11,.001,.03,.95);this.tone(1250,.05,'triangle',.03,.95);},  /* handle released, snaps back up */
+  /* corridor doors: trying the handle of a locked door. Plays the recording noises/door.mp3; `done` is called when it
+     has finished (so the text can start right after it). If the file can't be played, the synthesised lockedSynth() is used. */
+  lockedHeavy(done){const cb=()=>{if(done)done();};
+    const fallback=()=>{if(this.c)this.lockedSynth();setTimeout(cb,1150);};
+    if(this.doorSample===false){fallback();return;}
+    const a=new Audio('noises/door.mp3');a.volume=this.on?.9:0;let fin=false;
+    const end=()=>{if(fin)return;fin=true;cb();};
+    a.onended=end;setTimeout(end,4000); /* safety net in case "ended" never fires */
+    a.play().catch(()=>{if(fin)return;fin=true;this.doorSample=false;fallback();});},
+  /* a locked handle: no wooden knocking, only the metal mechanism. Pressing the handle makes it ratchet through a few
+     small notches (tiny metallic clicks), then it hits the stop of the locked bolt with a hard metal-on-metal clack;
+     letting go it clicks back up. Jiggled three times. Every click is a 1-3 ms impulse ringing through a few very
+     narrow filters tuned to the inharmonic modes of small steel parts - that ringing is what makes it read as metal. */
+  lockedSynth(){const c=this.c,t0=c.currentTime;
+    /* one metal hit: a 1-4 ms impulse ringing through very narrow (high-Q) filters at inharmonic steel frequencies.
+       High Q = the ring lasts, which is what makes it sound like metal and not wood or plastic */
+    const ring=(at,len,lp,modes,v)=>{const s=c.createBufferSource(),f=c.createBiquadFilter(),out=c.createGain();
+      s.buffer=this.nb;f.type='lowpass';f.frequency.value=lp;s.connect(f);s.start(at,Math.random()*1.5);s.stop(at+len);out.gain.value=v;out.connect(this.m);
+      modes.forEach(([fr,q,w])=>{const b=c.createBiquadFilter(),g=c.createGain();b.type='bandpass';b.frequency.value=fr*(.98+Math.random()*.04);b.Q.value=q;g.gain.value=w;
+        f.connect(b);b.connect(g);g.connect(out);});
+      const hp=c.createBiquadFilter(),hg=c.createGain();hp.type='highpass';hp.frequency.value=5000;hg.gain.value=.4;f.connect(hp);hp.connect(hg);hg.connect(out);};
+    const NOTCH=[[1650,60,5],[2730,70,4],[3980,80,3],[5600,60,2]];               /* handle mechanism: small, thin steel parts */
+    const BOLT=[[620,95,7],[1180,115,6],[1890,125,5],[2740,135,3.5],[3900,120,2.2]]; /* the latch bolt slamming into the steel strike plate: rings */
+    const notch=(d,v)=>ring(t0+d,.0015,12000,NOTCH,v),bolt=(d,v)=>ring(t0+d,.004,8000,BOLT,v);
+    const scrape=(d,v)=>this.nz('bandpass',3200,4,.05*v,.008,.04,d);               /* bolt sliding against the plate */
+    notch(0,.25);notch(.035,.3);                                                   /* handle pressed down */
+    [.1,.34,.56].forEach((b,j)=>{const v=1-j*.15;                                  /* door pulled 3 times: the bolt won't give */
+      scrape(b,v);bolt(b+.03,.9*v);bolt(b+.058,.35*v);});                          /* clunk + a small bounce back */
+    notch(.8,.22);notch(.83,.25);bolt(.86,.3);},                                   /* handle released, latch clicks back */
+  jingle(){for(let i=0;i<7;i++)this.tone(3200+Math.random()*2600,.18+Math.random()*.2,'sine',.025,i*.05+Math.random()*.03);}, /* keys */
+  drawer(){this.nz('bandpass',700,2,.12,.05,.25);this.nz('bandpass',2600,9,.08,.002,.04,.3);this.tone(420,.12,'triangle',.03,.3);}, /* small cabinet door sliding/clicking open */
+  pickup(){this.nz('bandpass',1200,.8,.08,.03,.12);this.nz('lowpass',260,1,.18,.005,.08,.16);this.tone(880,.12,'sine',.025,.2);this.tone(1320,.18,'sine',.018,.26);}, /* slipping something into your pocket + a soft "got it" chime */
+  cloth(){this.nz('lowpass',900,.7,.12,.12,.35);this.nz('bandpass',1500,1,.05,.08,.3,.15);}, /* lifting a blanket */
+  staticTv(){this.nz('highpass',1500,.5,.08,.01,.5);this.tone(15700,.6,'sine',.006);}, /* dead monitor: a crackle of static + CRT whine */
+  clank(){this.nz('bandpass',1400,12,.15,.002,.25);this.tone(310,.4,'triangle',.04);this.tone(523,.3,'triangle',.02);}, /* metal locker door */
+  /* ---- room ambience: one looping layer per location, crossfaded when the scene changes ---- */
+  amb(name){if(!this.c||this.ambName===name)return;this.ambName=name;const c=this.c,t=c.currentTime;
+    if(this.ambBus){const old=this.ambBus,stops=this.ambStops;old.gain.setValueAtTime(old.gain.value,t);old.gain.linearRampToValueAtTime(0,t+1.5);
+      setTimeout(()=>stops.forEach(n=>{try{n.stop();}catch(e){}}),1700);}
+    const bus=c.createGain();bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(1,t+2);bus.connect(this.m);this.ambBus=bus;const st=this.ambStops=[];
+    const loopNoise=(type,f,q,v)=>{const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;s.loop=true;
+      fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(bus);s.start(t,Math.random()*1.5);st.push(s);return g;};
+    const hum=(f,type,v,lp)=>{const o=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=lp||400;
+      g.gain.value=v;o.connect(fl);fl.connect(g);g.connect(bus);o.start();st.push(o);return g;};
+    /* a short looping buffer with a few clicks in it: ticking clock, drips, raindrops - no timers needed */
+    const loopBuf=(sec,fill,v,lp)=>{const sr=c.sampleRate,b=c.createBuffer(1,Math.floor(sr*sec),sr),d=b.getChannelData(0);fill(d,sr);
+      const s=c.createBufferSource(),g=c.createGain(),fl=c.createBiquadFilter();s.buffer=b;s.loop=true;g.gain.value=v;fl.type='lowpass';fl.frequency.value=lp||8000;
+      s.connect(fl);fl.connect(g);g.connect(bus);s.start();st.push(s);};
+    const click=(d,at,len,amp)=>{for(let i=0;i<len&&at+i<d.length;i++)d[at+i]+=(Math.random()*2-1)*amp*Math.exp(-i/(len/5));};
+    if(name==='wake'){ /* fluorescent tube: mains buzz that stutters now and then */
+      const g=hum(100,'sawtooth',.007,700);hum(200,'square',.0018,900); /* kept quiet: a faint buzz in the background */
+      const fl=c.createOscillator(),fg=c.createGain();fl.type='square';fl.frequency.value=.37;fg.gain.value=.004;fl.connect(fg);fg.connect(g.gain);fl.start();st.push(fl);
+      loopNoise('bandpass',6000,1,.0015);}
+    else if(name==='hall'){ /* empty corridor: ventilation rush, low hum, a distant drip */
+      loopNoise('lowpass',350,.7,.05);hum(50,'sine',.03);
+      loopBuf(5.3,(d,sr)=>click(d,Math.floor(sr*2.1),400,.5),.05,4000);}
+    else if(name==='evidence'){ /* old fridge compressor + the odd tick of a cooling pipe */
+      hum(60,'sawtooth',.02,220);hum(120,'sine',.008);loopNoise('lowpass',500,.7,.02);
+      loopBuf(7.7,(d,sr)=>{click(d,Math.floor(sr*1.3),300,.4);click(d,Math.floor(sr*5.2),300,.3);},.04,2500);}
+    else if(name==='theatre'){ /* wall clock: tick... tock... + quiet room tone */
+      loopNoise('lowpass',300,.7,.02);
+      loopBuf(2,(d,sr)=>{click(d,0,220,.9);click(d,sr,220,.6);},.05,3500);}
+    else if(name==='bus'){ /* rain on the road and the shelter roof, wind gusting */
+      loopNoise('highpass',1800,.5,.06);loopNoise('bandpass',700,.6,.05);
+      const w=loopNoise('lowpass',400,2,.05),l=c.createOscillator(),lg=c.createGain();l.frequency.value=.11;lg.gain.value=.04;l.connect(lg);lg.connect(w.gain);l.start();st.push(l);
+      loopBuf(3,(d,sr)=>{for(let k=0;k<26;k++)click(d,Math.floor(Math.random()*(sr*3-400)),120,.5+Math.random()*.5);},.06,5000);}
+    /* title / end: no ambience, only the base drone */},
+  /* play a recorded sound from the noises folder; if it can't be played, run the fallback (a generated sound) instead */
+  sample(file,fallback){const a=new Audio('noises/'+file);a.volume=this.on?.9:0;a.play().catch(()=>{if(fallback)fallback();});return a;},
+  ok(){[196,261.6,329.6,392].forEach((f,i)=>this.tone(f,1.6,'triangle',.045,i*.1));},
+  bad(){this.tone(64,.4,'sawtooth',.1);this.tone(68,.4,'sawtooth',.08);},
+  sting(){this.tone(44,2.4,'sawtooth',.075);this.tone(1480,1.8,'sine',.018,.1);},
+  /* creepy sound for the window figure. Starts when the window opens; d = seconds until the eyes appear.
+     breathing on the glass + a swell that rises until the eyes, then cuts dead -> glass squeak + throat-rattle croak
+     -> low beating hum with a thin whine that lingers */
+  creep(d,end){if(!this.c)return;const c=this.c,t=c.currentTime,te=t+Math.max(.25,d);
+    /* everything goes through one bus that fades out the moment the figure vanishes (end = seconds after opening) */
+    const bus=c.createGain();bus.connect(this.m);if(end){bus.gain.setValueAtTime(1,t+end);bus.gain.linearRampToValueAtTime(0,t+end+.25);}
+    const noise=(dur,at)=>{const s=c.createBufferSource();s.buffer=this.nb;s.loop=true;s.start(at);s.stop(at+dur);return s;};
+    /* 1. slow wet breathing against the glass: filtered noise, in and out, three breaths */
+    const br=noise(6.5,t),bf=c.createBiquadFilter();bf.type='bandpass';bf.frequency.value=750;bf.Q.value=.9;
+    const bg=c.createGain();bg.gain.setValueAtTime(.0001,t);
+    for(let i=0;i<3;i++){const b=t+i*2.1;bg.gain.exponentialRampToValueAtTime(.16,b+.9);bg.gain.exponentialRampToValueAtTime(.03,b+1.2);
+      bg.gain.exponentialRampToValueAtTime(.12,b+1.5);bg.gain.exponentialRampToValueAtTime(.0001,b+2.05);}
+    br.connect(bf);bf.connect(bg);bg.connect(bus);
+    /* 2. rising swell (hiss + clashing tones) that stops dead the instant the eyes open */
+    const sw=c.createGain();sw.gain.setValueAtTime(.0001,t);sw.gain.exponentialRampToValueAtTime(.3,te);sw.gain.setValueAtTime(.0001,te+.015);sw.connect(bus);
+    const sh=noise(te-t+.1,t),hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;sh.connect(hp);hp.connect(sw);
+    [311,329.6,349.2].forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.35;o.connect(g);g.connect(sw);o.start(t);o.stop(te+.05);});
+    /* 3. palm squeaking on the glass */
+    const sq=c.createOscillator(),sqf=c.createBiquadFilter(),sqg=c.createGain();sq.type='sawtooth';
+    sq.frequency.setValueAtTime(1900,te);sq.frequency.linearRampToValueAtTime(2450,te+.12);sq.frequency.linearRampToValueAtTime(2100,te+.3);
+    sqf.type='bandpass';sqf.frequency.value=2300;sqf.Q.value=12;sqg.gain.setValueAtTime(.0001,te);sqg.gain.exponentialRampToValueAtTime(.09,te+.03);sqg.gain.exponentialRampToValueAtTime(.0001,te+.32);
+    sq.connect(sqf);sqf.connect(sqg);sqg.connect(bus);sq.start(te);sq.stop(te+.35);
+    /* 4. throat-rattle croak: bandpassed noise chopped into fast clicks, dropping in pitch */
+    const rn=noise(2.2,te),rf=c.createBiquadFilter();rf.type='bandpass';rf.Q.value=5;
+    rf.frequency.setValueAtTime(420,te);rf.frequency.exponentialRampToValueAtTime(190,te+2);
+    const chop=c.createGain();chop.gain.value=.5;const am=c.createOscillator(),amg=c.createGain();am.type='square';
+    am.frequency.setValueAtTime(26,te);am.frequency.linearRampToValueAtTime(15,te+2);amg.gain.value=.5;am.connect(amg);amg.connect(chop.gain);am.start(te);am.stop(te+2.2);
+    const rg=c.createGain();rg.gain.setValueAtTime(.0001,te);rg.gain.exponentialRampToValueAtTime(.85,te+.06);rg.gain.exponentialRampToValueAtTime(.0001,te+2.1);
+    rn.connect(rf);rf.connect(chop);chop.connect(rg);rg.connect(bus);
+    /* 5. lingering dread: two low tones beating against each other + a thin, barely-there whine */
+    [[57,'sawtooth',.07],[60.5,'sawtooth',.06],[1661,'sine',.012],[1668,'sine',.01]].forEach(([f,ty,v])=>{
+      const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type=ty;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=ty==='sine'?5000:300;
+      g.gain.setValueAtTime(.0001,te);g.gain.exponentialRampToValueAtTime(v,te+.4);g.gain.exponentialRampToValueAtTime(.0001,te+5);
+      o.connect(lp);lp.connect(g);g.connect(bus);o.start(te);o.stop(te+5.1);});},
+  /* ending: a car speeding in (impact at 2.4s, matches crashSequence). Engine roaring in from the left, tyres hissing on
+     the wet road, a panicked horn, tyres locking up - then the screen cuts to black and you only hear the thud */
+  crash(){if(!this.c)return;const c=this.c,t=c.currentTime,hit=t+2.4,R=Math.random;
+    const noise=(at,dur)=>{const s=c.createBufferSource();s.buffer=this.nb;s.loop=true;s.start(at,R()*1.5);s.stop(at+dur);return s;};
+    const filt=(type,f,q)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b;};
+    const drive=k=>{const w=c.createWaveShaper(),n=1024,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=Math.tanh(k*(i/(n-1)*2-1));w.curve=a;return w;};
+    const env=(g,at,peak,att,dec)=>{g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(peak,at+att);g.gain.exponentialRampToValueAtTime(.0001,at+att+dec);};
+    /* everything the car makes is panned from the left to the middle as it comes at you */
+    const ep=c.createStereoPanner?c.createStereoPanner():c.createGain();if(ep.pan){ep.pan.setValueAtTime(-.9,t);ep.pan.linearRampToValueAtTime(0,hit);}ep.connect(this.m);
+    /* 1. engine: gritty firing pulses through distortion; floored, then the foot comes off as the brakes go on */
+    const ew=drive(3.5),elp=filt('lowpass',400),eg=c.createGain();elp.frequency.setValueAtTime(400,t);elp.frequency.exponentialRampToValueAtTime(2800,hit);
+    eg.gain.setValueAtTime(.0001,t);eg.gain.exponentialRampToValueAtTime(.06,t+.7);eg.gain.exponentialRampToValueAtTime(.3,hit-.05);eg.gain.setValueAtTime(.0001,hit);
+    ew.connect(elp);elp.connect(eg);eg.connect(ep);
+    [[1,'square',.5],[.5,'sawtooth',.6],[2.01,'sawtooth',.25]].forEach(([m,ty,v])=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;g.gain.value=v;const p=o.frequency;
+      p.setValueAtTime(38*m,t);p.exponentialRampToValueAtTime(82*m,t+1.12);p.exponentialRampToValueAtTime(50*m,t+1.32);p.exponentialRampToValueAtTime(44*m,hit);
+      o.connect(g);g.connect(ew);o.start(t);o.stop(hit);});
+    const rn=noise(t,2.4),rg=c.createGain();rg.gain.value=.5;rn.connect(filt('bandpass',110,1.2)).connect(rg);rg.connect(ew);
+    /* 2. tyres hissing on the wet road, louder as it closes in */
+    const hg=c.createGain();hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.13,hit-.05);hg.gain.setValueAtTime(.0001,hit);
+    noise(t,2.4).connect(filt('bandpass',950,.5)).connect(hg);hg.connect(ep);
+    /* 3. horn: the driver leans on it - honky two-tone blare, a short stab then held until the hit */
+    const hw=drive(2.5),hbp=filt('bandpass',1500,.8),hgn=c.createGain();hw.connect(hbp);hbp.connect(hgn);hgn.connect(ep);
+    hgn.gain.setValueAtTime(.0001,t+.72);hgn.gain.exponentialRampToValueAtTime(.075,t+.74);hgn.gain.setValueAtTime(.075,t+.86);hgn.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    hgn.gain.setValueAtTime(.0001,t+.98);hgn.gain.exponentialRampToValueAtTime(.09,t+1);hgn.gain.setValueAtTime(.09,hit-.01);hgn.gain.linearRampToValueAtTime(0,hit);
+    [408,512].forEach(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t+.72);o.frequency.linearRampToValueAtTime(f,hit);o.connect(hw);o.start(t+.72);o.stop(hit+.02);});
+    /* 4. tyres locking up: resonant squeal that wavers and judders, gliding down as the car slows */
+    const bs=t+1.15,sq=c.createGain();sq.gain.setValueAtTime(.0001,bs);sq.gain.exponentialRampToValueAtTime(.5,bs+.07);sq.gain.setValueAtTime(.5,hit-.02);sq.gain.linearRampToValueAtTime(0,hit+.01);
+    const jud=c.createOscillator(),jg=c.createGain(),sqv=c.createGain();jud.frequency.value=11;jg.gain.value=.3;sqv.gain.value=.7;jud.connect(jg);jg.connect(sqv.gain);jud.start(bs);jud.stop(hit+.05);
+    sqv.connect(sq);sq.connect(ep);
+    [[1650,22,.9],[2380,26,.7],[3150,30,.45]].forEach(([f,q,v])=>{const b=filt('bandpass',f,q),g=c.createGain();g.gain.value=v;
+      b.frequency.setValueAtTime(f,bs);b.frequency.exponentialRampToValueAtTime(f*.86,hit);noise(bs,hit-bs+.05).connect(b).connect(g);g.connect(sqv);});
+    const so=c.createOscillator(),sog=c.createGain();so.type='sawtooth';so.frequency.setValueAtTime(1880,bs);so.frequency.exponentialRampToValueAtTime(1580,hit);sog.gain.value=.05;
+    [[13,60],[31,25]].forEach(([r,d])=>{const l=c.createOscillator(),lg=c.createGain();l.frequency.value=r;lg.gain.value=d;l.connect(lg);lg.connect(so.frequency);l.start(bs);l.stop(hit+.05);});
+    so.connect(filt('bandpass',1800,4)).connect(sog);sog.connect(sqv);so.start(bs);so.stop(hit+.05);
+    /* 5. over the black: the car hitting Alan. Short, dry, fleshy sounds - no booming tail:
+       bumper into legs (plastic crack + body punch), body thrown onto the bonnet (dull dent + windscreen cracking),
+       then him landing on the asphalt (heavy soft thud, a small bounce, a short slide), then silence */
+    const nz=(at,type,f,q,v,att,dec)=>{const g=c.createGain();env(g,at,v,att,dec);noise(at,att+dec+.02).connect(filt(type,f,q)).connect(g);g.connect(this.m);};
+    const punch=(at,v,f0,f1,d)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+d);
+      env(g,at,v,.002,d);o.connect(g);g.connect(this.m);o.start(at);o.stop(at+d+.03);};
+    const h=hit+.01;
+    /* bumper into legs */
+    nz(h,'highpass',2600,.7,.5,.001,.018);                 /* plastic bumper crack */
+    punch(h,1.1,150,55,.13);                               /* the weight of a body taking the hit */
+    nz(h,'lowpass',1100,.8,1,.001,.09);                    /* dry, meaty slap */
+    const wet=filt('bandpass',520,2.2),wg=c.createGain();wet.frequency.setValueAtTime(520,h);wet.frequency.exponentialRampToValueAtTime(190,h+.12);
+    env(wg,h,.55,.002,.12);noise(h,.15).connect(wet).connect(wg);wg.connect(this.m); /* soft, wet thump inside it */
+    /* thrown onto the bonnet, head into the windscreen */
+    const b=h+.11;punch(b,.6,120,70,.1);nz(b,'bandpass',260,3,.5,.002,.11);
+    const dent=c.createOscillator(),dg=c.createGain();dent.type='triangle';dent.frequency.value=182;env(dg,b,.07,.002,.18);dent.connect(dg);dg.connect(this.m);dent.start(b);dent.stop(b+.22);
+    for(let i=0;i<9;i++)nz(b+.005+R()*.06,'bandpass',3000+R()*3500,6,.08+R()*.1,.001,.012+R()*.02); /* windscreen cracking (not shattering) */
+    /* landing on the road a moment later */
+    const l=h+.78;punch(l,.95,85,38,.2);nz(l,'lowpass',260,.7,.9,.003,.16);nz(l,'bandpass',700,1.5,.18,.002,.05);
+    punch(l+.21,.3,70,40,.1);nz(l+.21,'lowpass',300,.7,.3,.003,.08); /* small bounce */
+    nz(l+.3,'bandpass',1300,1.1,.07,.04,.3);},              /* short slide on the wet asphalt */
+  /* ending: slow, sad outro music (pad chords + music-box melody). Returns its volume node so it can be faded out. */
+  outro(){if(!this.c)return null;const c=this.c,t=c.currentTime+.3,bus=c.createGain();bus.gain.value=1;bus.connect(this.m);
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(bus);
+    const CH=[[220,261.6,329.6],[174.6,220,261.6],[130.8,196,261.6],[164.8,196,246.9]],L=4.2; /* Am F C Em */
+    for(let k=0;k<14;k++)CH[k%4].forEach(f=>[f,f*1.004].forEach(ff=>{const o=c.createOscillator(),g=c.createGain(),s=t+k*L;o.type='triangle';o.frequency.value=ff;
+      g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(.022,s+1.4);g.gain.setValueAtTime(.022,s+L-.6);g.gain.linearRampToValueAtTime(.0001,s+L+1.2);
+      o.connect(g);g.connect(lp);o.start(s);o.stop(s+L+1.3);}));
+    const MEL=[659.3,523.3,440,493.9,523.3,440,392,329.6,349.2,440,523.3,493.9,440,392,329.6,0];
+    for(let k=0;k<28;k++){const f=MEL[k%16];if(!f)continue;const s=t+.6+k*(L/2),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*2;
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.03,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+1.8);o.connect(g);g.connect(bus);o.start(s);o.stop(s+1.9);}
+    return bus;},
+  set(v){this.on=v;if(this.m)this.m.gain.value=v?.7:0;}
+};
+function scare(){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');AU.sting();}
+
+/* ---------- dialogue ---------- */
+let dq=[],dcb=null,typing=false,full='',ti=null;
+function say(lines,cb){if(!Array.isArray(lines))lines=[lines];dq=lines.slice();dcb=cb||null;dlgwrap.hidden=false;nextLine();}
+function nextLine(){
+  if(!dq.length){dlgwrap.hidden=true;const c=dcb;dcb=null;if(c)c();return;}
+  const l=dq.shift(),o=typeof l==='string'?{t:l}:l;
+  dlg.className=o.cls||'';full=o.t;let i=0;typing=true;dtext.textContent='';clearInterval(ti);
+  ti=setInterval(()=>{i+=2;dtext.textContent=full.slice(0,i);if(i%4===0)AU.tick(); /* a key clack every couple of letters */if(i>=full.length){clearInterval(ti);typing=false;}},24);
+}
+dlgwrap.addEventListener('click',()=>{if(typing){clearInterval(ti);dtext.textContent=full;typing=false;}else nextLine();});
+
+/* ---------- drawing kit ---------- */
+const INK='#2d3338';
+function inkR(x,y,w,h,fill,r){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`;}
+function DEFS(){return `<defs>
+ <radialGradient id="vig" cx="50%" cy="42%" r="74%"><stop offset="48%" stop-color="#000" stop-opacity="0"/><stop offset="84%" stop-color="#000" stop-opacity=".34"/><stop offset="100%" stop-color="#000" stop-opacity=".8"/></radialGradient>
+ <radialGradient id="pool" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#f4fbe8" stop-opacity=".5"/><stop offset="1" stop-color="#f4fbe8" stop-opacity="0"/></radialGradient>
+ <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 .22 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .4 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+ <linearGradient id="menuFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04070a" stop-opacity=".72"/><stop offset=".34" stop-color="#04070a" stop-opacity=".5"/><stop offset=".7" stop-color="#04070a" stop-opacity=".1"/><stop offset="1" stop-color="#04070a" stop-opacity="0"/></linearGradient>
+ <pattern id="hazard" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="18" fill="#2b2b26"/><rect x="9" width="9" height="18" fill="#d8b43a"/></pattern>
+ </defs>`;}
+const VIG='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+function arrows(act){return `<g data-act="${act}" class="hot"><rect x="16" y="226" width="74" height="128" fill="#fff" fill-opacity="0"/><path d="M70 252 L36 290 L70 328Z" fill="#e8eeea" opacity=".5" stroke="${INK}" stroke-width="1.5"/></g>`+
+ `<g data-act="${act}" class="hot"><rect x="910" y="226" width="74" height="128" fill="#fff" fill-opacity="0"/><path d="M930 252 L964 290 L930 328Z" fill="#e8eeea" opacity=".5" stroke="${INK}" stroke-width="1.5"/></g>`;}
+/* invisible clickable area. The glowing hint boxes were removed: `glow` is still passed everywhere but no longer drawn */
+/* invisible clickable area; hold SPACE to see them all (the .hl outline only shows while body has the "reveal" class) */
+function hot(act,x,y,w,h,glow){return `<g data-act="${act}" class="hot"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" fill-opacity="0"/>`+
+ `<rect class="hl" x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="6"/></g>`;}
+function plate(title,sub){let s=`<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".8"/>`;
+ s+=`<rect x="58" y="20" width="884" height="585" fill="#c6b9a4"/><rect x="58" y="20" width="884" height="585" fill="#c6b9a4" filter="url(#noise)"/>`;
+ s+=`<rect x="72" y="34" width="856" height="557" fill="none" stroke="#2b2a24"/>`;
+ s+=`<text x="500" y="71" class="pt-sh">${title}</text><text x="500" y="70" class="pt">${title}</text>`;
+ s+=`<path d="M300 82 H700" stroke="#2b2a24" stroke-width=".8" opacity=".5"/><path d="M490 82 h20" stroke="#8e1b20" stroke-width="2"/>`;
+ s+=`<text x="500" y="100" class="ps">${esc(sub)}</text>`;return s;}
+function btn(x,y,label,act,w,kind){w=w||200;const hh=46,X=x-w/2,Y=y-hh/2;
+ return `<g data-act="${act}" class="btnG${kind?' '+kind:''}">`+
+  `<rect class="bgl" x="${X-10}" y="${Y-10}" width="${w+20}" height="${hh+20}"/>`+
+  `<rect class="bp" x="${X}" y="${Y}" width="${w}" height="${hh}"/>`+
+  `<rect class="bi" x="${X+5}" y="${Y+5}" width="${w-10}" height="${hh-10}"/>`+
+  `<rect class="bk" x="${X}" y="${Y+hh-3}" width="${w}" height="3"/>`+
+  `<rect class="bk" x="${X}" y="${Y}" width="3" height="${hh}"/>`+
+  `<text class="bt" x="${x}" y="${y+5}">${label}</text></g>`;}
+
+/* ---------- items ---------- */
+const ITEMS={
+ notebook:{name:'Notebook',keep:true,d:()=>"A small notebook from your pocket. Click it to write down anything you want to remember.",
+   icon:()=>`<image href="img/1.png" x="1" y="1" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>`}, /* inventory art: img/1.png */
+ /* hidden in the wall cabinet (top right) of room 0319; click it in the inventory to look at it again */
+ family:{name:'Family image',d:()=>"An old, creased photo: you, a woman and your daughter Lena on a blanket in an autumn forest. Something is written on the back. Click it to look again.",
+   icon:()=>`<image href="img/3.png" x="-13" y="-12" width="66" height="66" preserveAspectRatio="xMidYMid meet" transform="rotate(-6 20 20)"/>`}, /* inventory art: img/3.png (polaroid) */
+ band:{name:'Admission band',keep:true,d:()=>"A hospital band on your own wrist. 0319. No name beside it.",
+   icon:()=>`<image href="img/4.png" x="0" y="0" width="40" height="40" preserveAspectRatio="xMidYMid meet"/><text x="20" y="25.2" font-size="6.4" font-weight="700" font-family="Courier New,monospace" text-anchor="middle" fill="#222">0319</text>`}, /* inventory art: img/4.png + the number on its plate */
+ key:{name:'Small key',d:()=>"A small steel key with a paper tag. Written on it: LOCKER.",
+   icon:()=>`<image href="img/2.png" x="2" y="2" width="36" height="36" preserveAspectRatio="xMidYMid meet" style="filter:grayscale(1) brightness(1.15)"/>`}, /* no own art yet: the key picture (img/2.png) in grey, as steel */
+ /* hidden in the evidence room (cardboard box on the right shelf); opens door III in the corridor */
+ key3:{name:'Key',d:()=>"A heavy door key on a ring. A plastic tag hangs from it: III.",
+   icon:()=>`<image href="img/2.png" x="1" y="1" width="38" height="38" preserveAspectRatio="xMidYMid meet"/>`}, /* inventory art: img/2.png (the key to door III) */
+};
+function give(id){if(!S.items.includes(id))S.items.push(id);save();hud();
+  AU.sample('pickup.mp3',()=>AU.pickup()); /* pick-up sound: the recording noises/pickup.mp3 (generated sound if the file can't play) */
+  const el=invEl.querySelector(`[data-id="${id}"]`);if(el)el.classList.add('flash');
+  descEl.textContent=`${ITEMS[id].name}: ${ITEMS[id].d()}`;}
+
+/* ---------- scene engine ---------- */
+let view='room';
+const ROOMS=['wake','hall','evidence','theatre']; /* moving between these plays the door + footsteps sound */
+const scenes={};
+function go(name){const prev=S.scene;S.scene=name;
+  if(prev!==name&&ROOMS.includes(prev)&&ROOMS.includes(name))AU.door(); /* walking from room to room: door + footsteps */view='room';dizzyStop();dizzyRunning=false;document.body.classList.remove('busy');
+  if(name!=='end'){cine=false;clearTimeout(endTimer);} /* leaving the ending (e.g. dev shortcut) unlocks input */if(name!=='title')save();draw();
+  const sc=scenes[name];if(sc.enter)sc.enter();}
+function draw(){AU.amb(S.scene);autoDone(); /* room ambience follows the current scene */const sc=scenes[S.scene];let s=sc.room();if(sc.vig!==false)s+=VIG;
+  if(view!=='room'&&sc.plates&&sc.plates[view])s+=sc.plates[view]();
+  stage.innerHTML=`<svg viewBox="0 0 1000 625" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${DEFS()}${s}</svg>`;hud();}
+function hud(){const sc=scenes[S.scene],playing=!['title','bus','end'].includes(S.scene);
+  locEl.textContent=sc.title||'';bottomEl.style.visibility=playing?'visible':'hidden';
+  if(!playing){invEl.innerHTML='';return;}
+  const ids=['notebook','band',...S.items.filter(i=>ITEMS[i])];let h='';
+  for(let i=0;i<7;i++){const id=ids[i];
+    h+=id?`<button class="slot" data-id="${id}" title="${ITEMS[id].name}"><svg viewBox="0 0 40 40">${ITEMS[id].icon()}</svg></button>`:'<div class="slot empty"></div>';}
+  invEl.innerHTML=h;
+  backEl.style.visibility=(view!=='room'||!['hall','wake'].includes(S.scene))?'visible':'hidden';
+  backEl.textContent=view!=='room'?'Step back':'Corridor';}
+invEl.addEventListener('click',e=>{if(dizzyRunning||cine)return;const b=e.target.closest('[data-id]');if(!b)return;AU.init();AU.click();
+  const id=b.dataset.id;if(id==='notebook'){openNotebook();return;}descEl.textContent=`${ITEMS[id].name}: ${ITEMS[id].d()}`;
+  if(id==='family')openPhoto();});
+/* family photo overlay: a 3D card. Drag sideways to turn it (snaps to the nearest side on release), a plain click flips it.
+   Click the dark background (not the card) or press Escape to close. */
+const phEl=$('#ph'),phCard=$('#phCard');let phRot=0,phTilt=0,phDrag=null,phIgnore=false;
+function phSet(anim){phCard.style.transition=anim?'transform .7s cubic-bezier(.2,.8,.3,1)':'none';phCard.style.transform=`rotateX(${phTilt}deg) rotateY(${phRot}deg)`;}
+function openPhoto(){phRot=0;phTilt=0;phSet(false);phEl.hidden=false;}
+phCard.addEventListener('pointerdown',e=>{phDrag={x:e.clientX,y:e.clientY,r:phRot,moved:false};phCard.setPointerCapture(e.pointerId);phCard.classList.add('drag');phSet(false);});
+phCard.addEventListener('pointermove',e=>{if(!phDrag)return;const dx=e.clientX-phDrag.x,dy=e.clientY-phDrag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4)phDrag.moved=true;
+  phRot=phDrag.r+dx*.6;phTilt=Math.max(-18,Math.min(18,-dy*.15));phSet(false);});
+function phRelease(){if(!phDrag)return;const moved=phDrag.moved;phDrag=null;phCard.classList.remove('drag');phTilt=0;
+  phRot=moved?Math.round(phRot/180)*180:Math.round(phRot/180)*180+180;phSet(true);
+  AU.init();AU.tone(900,.05,'triangle',.012); /* soft paper flick */
+  phIgnore=true;setTimeout(()=>{phIgnore=false;},0);}
+phCard.addEventListener('pointerup',phRelease);phCard.addEventListener('pointercancel',phRelease);
+phEl.addEventListener('click',e=>{if(phIgnore||e.target!==phEl)return;phEl.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!phEl.hidden)phEl.hidden=true;});
+/* notebook: notes live in S.notes, so they are saved with the game and cleared on a new game */
+const nbEl=$('#nb'),nbText=$('#nbText');
+function openNotebook(){nbText.value=S.notes||'';nbEl.hidden=false;AU.paper();nbText.focus();
+  nbText.setSelectionRange(nbText.value.length,nbText.value.length);
+  if(!S.flags.nbRead){S.flags.nbRead=1;save();
+    say(["You take the small notebook out of your pocket. It is empty, except for a few lines on the first page.",
+      {t:"I don't know what this means... but it's my handwriting. I'm sure of it.",cls:'quote'},
+      {t:"Why would I write this down?",cls:'quote'}]);}}
+function closeNotebook(){nbEl.hidden=true;}
+nbText.addEventListener('input',()=>{S.notes=nbText.value;save();});
+$('#nbClose').addEventListener('click',()=>{AU.click();closeNotebook();});
+nbEl.addEventListener('click',e=>{if(e.target===nbEl)closeNotebook();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nbEl.hidden)closeNotebook();});
+/* leave a close-up (document, card, map, keypad...) and go back to the room */
+function stepBack(){const was=view,sc=scenes[S.scene];view='room';draw();if(sc.onClose)sc.onClose(was);}
+backEl.addEventListener('click',()=>{if(dizzyRunning||cine)return;AU.click();if(view!=='room')stepBack();else go('hall');});
+/* clicking the dark area around a close-up (elements marked data-bd) also steps back */
+stage.addEventListener('click',e=>{if(dizzyRunning||cine||view==='room')return;if(!e.target.closest('[data-bd]'))return;
+  if(view==='keypad'&&kpMsg)return; /* keypad is showing OPEN / ERROR */
+  AU.click();stepBack();});
+sndEl.addEventListener('click',()=>{AU.init();AU.set(!AU.on);sndEl.textContent=AU.on?'Sound on':'Sound off';});
+stage.addEventListener('click',e=>{if(dizzyRunning||cine)return;const t=e.target.closest('[data-act]');if(!t)return;
+  const parts=t.dataset.act.split(':'),a=parts[0],arg=parts.slice(1).join(':');
+  const sc=scenes[S.scene],fn=sc.act&&sc.act[a];if(fn){AU.init();AU.click();fn(arg);}});
+/* mark an object as examined; rooms only let you record once every object is seen */
+function mark(k){if(!S.flags[k]){S.flags[k]=1;save();draw();}}
+const allSeen=ks=>ks.every(k=>S.flags[k]);
+const EV_ALL=['ev_map','ev_file','ev_locker','ev_paint','ev_bloodstain'];
+const TH_ALL=['th_consent','th_window','th_dizzy','th_report']; /* consultation room: paper read, window seen, dizzy spell played, crumpled report smoothed out */
+/* a room counts as done (next door unlocks) once every object in it has been clicked */
+function autoDone(){const need={evidence:EV_ALL,theatre:TH_ALL}[S.scene];
+  if(need&&allSeen(need)&&!S.done.includes(S.scene)){S.done.push(S.scene);save();}}
+
+/* ---------- art ---------- */
+const MENU_IMG='img/menu.jpg';
+const WARD_IMG='img/ward.jpg';
+const CORRIDOR_IMG='img/corridor.jpg';
+const EVIDENCE_IMG='img/evidence.jpg';
+const THEATRE_IMG='img/consultation.jpg';
+const BUS_IMG='img/bus.jpg';
+const REFLECT_IMG='img/reflect.jpg';
+const ID_IMG='img/id.jpg';const MICHAEL_IMG='img/michael.jpg';
+const MAP_IMG='img/map.jpg';
+const BEERS_IMG='img/beers.jpg';
+
+/* ======================= TITLE ======================= */
+scenes.title={title:'',vig:false,
+  room(){const has=!!load();
+    let s=`<image href="${MENU_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>`;
+    s+='<rect width="1000" height="625" fill="#05080a" opacity=".18"/>';
+    s+='<rect width="1000" height="625" fill="url(#menuFade)"/>';
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    s+='<text x="72" y="196" class="ttl">THE ANATOMY</text>';
+    s+='<text x="72" y="262" class="ttl">OF A DREAM</text>';
+    s+='<text x="74" y="302" class="body">Case 0319 - forever 24.</text>';
+    const menu=[[has?'New case':'Begin','begin']];
+    if(has)menu.push(['Continue','cont'],['Erase saved progress','erase']);
+    menu.forEach((m,i)=>{const y=380+i*40;
+      s+=`<g data-act="${m[1]}" class="menuG"><rect x="60" y="${y-24}" width="330" height="34" fill="#fff" fill-opacity="0"/>`+
+         `<text x="74" y="${y}" class="mk">&#8212;</text><text x="100" y="${y}" class="mt">${m[0]}</text></g>`;});
+    s+='<text x="74" y="566" class="body">Hold SPACE to see what you can interact with.</text>';
+    s+='<text x="74" y="590" class="body">Click on items to interact. Can you put together what happened to you?</text>';
+    return s;},
+  act:{begin(){wipe();S=fresh();AU.init();openEyes();}, /* new game: wake up with the eye-opening animation */
+    cont(){const l=load();if(l){S=Object.assign(fresh(),l);go(S.scene==='title'?'hall':S.scene);}},
+    erase(){wipe();draw();}}
+};
+
+/* ======================= I - Room 0319 ======================= */
+/* click order: clipboard -> wallet -> monitor -> plug / clock (any order) */
+function wakeStep(){const f=S.flags;if(!f.chart)return 0;if(!f.wallet)return 1;if(!f.sawTv)return 2;if(!f.sawClock||!f.sawBell||!f.sawCal||!f.gotFamily)return 3;return 4;}
+/* blurred, darkened ward behind a close-up */
+function wardBlur(){return `<filter id="bgBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>`+
+  `<image data-bd="1" href="${WARD_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice" filter="url(#bgBlur)"/>`+
+  `<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".6"/>`;}
+/* desk calendar: November 2026, today = 20 (Alan's surgery) */
+function calendarSVG(){const Y=2026,M=10,TODAY=20,X=300,W=400,top=34;
+  const days=new Date(Y,M+1,0).getDate(),lead=(new Date(Y,M,1).getDay()+6)%7; /* Monday-first */
+  const cw=W/7,ch=36,gy=top+132,mono='font-family="Courier New,monospace"';
+  let s=`<g transform="rotate(-1 500 220)">`;
+  s+=`<rect x="${X+6}" y="${top+8}" width="${W}" height="384" fill="#000" opacity=".35"/>`;
+  s+=`<rect x="${X}" y="${top}" width="${W}" height="384" fill="#efeadc" stroke="#2b2a24" stroke-width="1.6"/>`;
+  s+=`<rect x="${X}" y="${top}" width="${W}" height="66" fill="#7e1d22"/>`;
+  for(let i=0;i<9;i++){const cx=X+40+i*40;s+=`<circle cx="${cx}" cy="${top}" r="6" fill="none" stroke="#3a3a36" stroke-width="2.4"/>`;}
+  s+=`<text x="500" y="${top+44}" ${mono} font-size="26" font-weight="700" letter-spacing="6" fill="#f3ecda" text-anchor="middle">NOVEMBER 2026</text>`;
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((d,i)=>{
+    s+=`<text x="${X+cw*i+cw/2}" y="${top+90}" ${mono} font-size="11" font-weight="700" letter-spacing="1" fill="${i>4?'#8e1b20':'#4b4538'}" text-anchor="middle">${d}</text>`;});
+  s+=`<path d="M${X+12} ${top+100} H${X+W-12}" stroke="#2b2a24" stroke-width=".8" opacity=".5"/>`;
+  for(let d=1;d<=days;d++){const k=lead+d-1,c=k%7,r=Math.floor(k/7),cx=X+cw*c+cw/2,cy=gy+r*ch-22;
+    s+=`<text x="${cx}" y="${cy+6}" ${mono} font-size="17" font-weight="700" fill="${d===TODAY?'#7e1d22':(c>4?'#8e1b20':'#2b2a24')}" text-anchor="middle">${d}</text>`;
+    if(d<TODAY)s+=`<path d="M${cx-12} ${cy-10} L${cx+12} ${cy+12} M${cx+12} ${cy-10} L${cx-12} ${cy+12}" stroke="#2a3550" stroke-width="1.6" opacity=".55"/>`;
+    if(d===TODAY){s+=`<ellipse cx="${cx}" cy="${cy}" rx="22" ry="17" fill="none" stroke="#b0141c" stroke-width="2.6" transform="rotate(-8 ${cx} ${cy})"/>`+
+      `<text x="${cx}" y="${cy-20}" ${mono} font-size="9" font-weight="700" letter-spacing="1.5" fill="#b0141c" text-anchor="middle">TODAY</text>`;}}
+  s+=`<path d="M${X+20} ${top+336} H${X+W-20}" stroke="#2b2a24" stroke-width=".8" opacity=".4"/>`;
+  s+=`<text x="500" y="${top+366}" font-family="Brush Script MT,cursive" font-size="24" fill="#b0141c" text-anchor="middle">Fri 20th - A. Marsh - SURGERY 08:00</text>`;
+  return s+`</g>`;}
+const WAKE_HINT=["Your eyes keep drifting back to the clipboard hanging from the bed.",
+  "Something on the bedside table catches your eye. A wallet.",
+  "The dark monitor on the wall... you feel drawn to it."];
+function wakeGate(need){const st=wakeStep();if(st<need){say(WAKE_HINT[st]);return false;}return true;}
+scenes.wake={title:'Room 0319',vig:false,
+  room(){let s=`<image href="${WARD_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>`;
+    s+='<rect width="1000" height="625" fill="#06100e" opacity=".12"/>';
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    const st=wakeStep();
+    s+=hot('chart',542,414,76,94,st===0);
+    s+=hot('wallet',256,304,56,34,st===1);
+    s+=hot('door',840,128,90,352);
+    s+=hot('clock',0,58,60,92,st===3&&!S.flags.sawClock);
+    s+=hot('bell',160,310,42,44,st===3&&!S.flags.sawBell);
+    s+=hot('tv',250,182,120,84,st===2);
+    s+=hot('files',930,384,70,62,st===3&&!S.flags.sawCal);
+    s+=hot('shelf',932,106,68,166,st===3&&!S.flags.gotFamily); /* wall cabinet top right: hides the family photo (required before leaving the room) */
+    /* the locker key under the blanket: only exists once the player has been in room 2 */
+    if(S.flags.evVisited&&!S.flags.gotKey)s+=hot('blanket',298,352,136,50,!!S.flags.needKey);
+    return s;},
+  plates:{files(){return wardBlur()+calendarSVG();},
+   wallet(){let s=wardBlur();
+    s+=`<g transform="translate(0 -115) rotate(1.2 500 340)">`+
+      `<rect x="236" y="176" width="528" height="330" rx="16" fill="#e9e4d6" stroke="#2b2a24" stroke-width="1.6"/>`+
+      `<rect x="236" y="176" width="528" height="54" rx="16" fill="#3f5c63"/><rect x="236" y="214" width="528" height="16" fill="#3f5c63"/>`+
+      `<text x="262" y="210" font-family="Courier New,monospace" font-size="18" font-weight="700" letter-spacing="3" fill="#eef1ea">IDENTITY CARD</text>`+
+      `<rect x="262" y="252" width="150" height="190" fill="#1b1d1e" stroke="#2b2a24" stroke-width="1.2"/>`+
+      `<image href="${ID_IMG}" x="262" y="252" width="150" height="190" preserveAspectRatio="xMidYMid slice" style="filter:grayscale(.55) contrast(1.08)"/>`;
+    const f=(lab,val,y)=>{s+=`<text x="440" y="${y}" font-family="Courier New,monospace" font-size="11" letter-spacing="1.5" fill="#6b6656">${lab}</text>`+
+      `<text x="440" y="${y+21}" font-family="Courier New,monospace" font-size="17" font-weight="700" fill="#22201b">${esc(val)}</text>`;};
+    f('SURNAME','MARSH',262);f('GIVEN NAME','ALAN',308);f('DATE OF BIRTH','1970.03.08.',354);f('ADDRESS','14 Holloway Lane, Winstor',400);
+    s+=`<path d="M440 466 H736" stroke="#2b2a24" stroke-width=".8"/><text x="446" y="460" font-family="Brush Script MT,cursive" font-size="24" fill="#24304a">A. Marsh</text>`+
+      `<text x="262" y="474" font-family="Courier New,monospace" font-size="12" letter-spacing="2" fill="#6b6656">No. 718204 LA</text></g>`;
+    return s;},
+   chart(){let s=plate('MICHAEL TELSON','24 year old male - Deceased - Case 0319');
+    s+=`<g transform="rotate(-1.6 760 300)"><rect x="640" y="146" width="240" height="300" fill="#f2efe6" stroke="#2b2a24" stroke-width="1.4"/>`+
+      `<image href="${MICHAEL_IMG}" x="652" y="158" width="216" height="248" preserveAspectRatio="xMidYMid slice"/>`+
+      `<text x="760" y="432" class="cap">Michael Telson, 24</text></g>`;
+    const W=44,LH=26,GAP=18;let y=158;
+    const line=t=>{s+=T(t,110,y,W,LH,'tw');y+=wrapLines(t,W).length*LH+GAP;};
+    line('Incident: hit-and-run accident.');
+    line('Date: 2017.12.14. - impact at 02:45am');
+    line('Cause of death: internal injuries.');
+    line('At 02:45am an unidentified driver hit Michael at the Winstor Road bus stop and fled the scene. A passing motorcyclist found him at the side of the road. The ambulance brought him in at 03:33am in critical condition. He died at 04:17am in his bed.');
+    return s;},
+   tv(){let s=`<rect width="1000" height="625" fill="#05080a"/>`;
+    s+=`<image href="${REFLECT_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice" opacity=".92"/>`;
+    s+=`<rect width="1000" height="625" fill="#0a1416" opacity=".28"/>`;
+    s+=`<rect width="1000" height="625" fill="url(#vig)"/>`;
+    for(let i=0;i<40;i++)s+=`<rect x="0" y="${i*16}" width="1000" height="7" fill="#000" opacity=".1"/>`;
+    s+=`<rect x="14" y="14" width="972" height="597" fill="none" stroke="#121a1c" stroke-width="18"/>`;
+    return s;}},
+  enter(){if(S.flags.woke)return;S.flags.woke=1;save();
+    say(["You suddenly wake up. Above you a fluorescent lamp flickers and buzzes - the light hurts your eyes.",
+     "Your head is pounding. You feel weak and disoriented, but remember nothing — not even your name.",
+     "As your eyes adjust, you notice you are wearing a hospital gown and a wristband with the number 0319.",
+     "The corridors are silent. No footsteps, no voices. Something feels wrong.",
+     "Slowly, you sit up and notice a clipboard hanging from the side of the other bed in the room."]);},
+  act:{
+    wallet(){if(!wakeGate(1))return;S.flags.wallet=1;save();view='wallet';draw();AU.cloth();
+      say(["A worn leather wallet. There's only an ID card in it.",
+        {t:"Alan Marsh. Born 1970. That's my name... it must be.",cls:'quote'},
+        {t:"Holloway Lane, Winstor. Winstor... like Winstor Road. The bus stop on Michael's chart.",cls:'quote'},
+        "You slip the card back into the wallet."]);},
+    chart(){S.flags.chart=1;save();view='chart';draw();AU.paper();
+      say(["Michael Telson. Twenty-four. Victim of a hit-and-run at the Winstor Road bus stop. Deceased.",
+        {t:"Am I Michael? Why is this on my bed?",cls:'quote'},
+        {t:"No, he is dead... He died at 04:17am in his bed... But why do I have the same number?",cls:'quote'},
+        "Your hands start shaking. You tell yourself it is just the cold and try to shrug it off. But the feeling persists."]);},
+    files(){if(!wakeGate(3))return;S.flags.sawCal=1;save();view='files';draw();AU.paper();
+      say(["A pile of patient files on the cabinet. Tucked between them is a desk calendar.",
+        "November 2026.",
+        {t:"Fri 20th - A. Marsh - surgery, 08:00.",cls:'doc'},
+        {t:"So it's 2026? But Michael died in 2017. That was... nine years ago. Why are his files still here?",cls:'quote'},
+        {t:"Today is the day of my surgery. What surgery? Why can't I remember?",cls:'quote'}]);},
+    shelf(){
+      if(S.flags.gotFamily){say("The cabinet is empty now. Just dust and a few loose bandages.");return;}
+      S.flags.gotFamily=1;AU.drawer();give('family');openPhoto();
+      say(["You open the small cabinet on the wall. Behind a box of bandages lies an old, creased photograph.",
+        "Your eyes stop on the little girl. Her pigtails. That gap-toothed grin. Something in your chest tightens before your mind can catch up.",
+        {t:"Lena.",cls:'quote'},
+        {t:"I don't remember much. But I know her. My daughter.",cls:'quote'},
+        {t:"The woman... My wife? I can't recall her name.",cls:'quote'},
+        {t:"The ink of something written on the back shows faintly through the paper - likely a note.",cls:'quote'}]);},
+    blanket(){S.flags.gotKey=1;AU.cloth();give('key');save();draw();
+      say(["You lift the folded blanket at the end of the bed.",
+        "Underneath lies a small steel key with a paper tag tied to it: LOCKER."]);},
+    clock(){if(!wakeGate(3))return;S.flags.sawClock=1;save();draw();say(["The clock on the wall has stopped exactly at 04:17."]);},
+    bell(){if(!wakeGate(3))return;S.flags.sawBell=1;save();draw();AU.tone(760,.5,'sine',.06);AU.tone(620,.6,'sine',.05,.25);
+      say(["You press the nurse call button.","Somewhere far off in the building a bell rings, politely, twice.","Nobody comes."]);},
+    tv(){if(!wakeGate(2))return;S.flags.sawTv=1;save();view='tv';draw();AU.staticTv();
+      say(["The monitor is dead. On the screen you can finally see your reflection.",
+        "A man looks back at you. Mid-fifties, rough-looking - a man who has probably seen a thing or two in his life.",
+        "The same face as on the ID card.",
+        {t:"So this is me. Alan Marsh. Now I remember it. But not much else.",cls:'quote'}]);},
+    door(){const st=wakeStep();
+      if(st<3){say(["Before you head out, there are a few things worth checking in this room.",WAKE_HINT[st]]);return;}
+      if(st===3){const f=S.flags,left=[];
+        if(!f.sawCal)left.push("the pile of files on the cabinet by the door");
+        if(!f.sawClock)left.push("the clock on the wall");
+        if(!f.sawBell)left.push("the call button by the bed");
+        if(!f.gotFamily)left.push("the small cabinet on the wall in the corner");
+        say(["Before you head out, there are a few things worth checking in this room.","You haven't looked at "+left.join(', or ')+" yet."]);return;}
+      say(["You grab the handle and push the door open. Cold air rushes in.","The corridor beyond is lined with doors."],()=>go('hall'));}}
+};
+
+/* ======================= CORRIDOR ======================= */
+const WARDS=[{k:'evidence',n:'II'},{k:'theatre',n:'III'}];
+/* door II is always open; door III needs the key hidden in room II (once unlocked it stays open) */
+const wardOpen=i=>i===0||!!S.flags.door3Open||S.done.includes('theatre');
+const DOORS={back:[76,160,116,296],II:[314,159,118,296],III:[568,159,116,296],exit:[810,158,116,297]};
+
+scenes.hall={title:'The corridor',vig:false,
+  room(){let s=`<image href="${CORRIDOR_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>`;
+    s+='<rect width="1000" height="625" fill="#0a1012" opacity=".18"/>';
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    const dim=r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#0d1113" opacity=".5" pointer-events="none"/>`;
+    const tape=r=>`<g pointer-events="none"><rect x="${r[0]-6}" y="${r[1]+r[3]*0.42}" width="${r[2]+12}" height="13" fill="#d8b43a" stroke="${INK}" stroke-width="1.2"/><rect x="${r[0]-6}" y="${r[1]+r[3]*0.42}" width="${r[2]+12}" height="13" fill="url(#hazard)"/></g>`;
+    s+=hot('back',DOORS.back[0],DOORS.back[1],DOORS.back[2],DOORS.back[3]);
+    WARDS.forEach((w,i)=>{const r=DOORS[w.n],open=wardOpen(i);
+      s+=hot('door:'+i,r[0],r[1],r[2],r[3]);
+      if(!open)s+=tape(r); /* no grey overlay on locked doors any more, only the hazard tape */
+      });
+    const r=DOORS.exit;
+    s+=hot('last',r[0],r[1],r[2],r[3]);
+    if(S.done.length<2)s+=tape(r);
+    return s;},
+  act:{back(){go('wake');},
+    door(i){i=+i;
+      if(!wardOpen(i)){
+        if(S.items.includes('key3')){ /* use the key: unlock for good */
+          S.items=S.items.filter(x=>x!=='key3');S.flags.door3Open=1;save();hud();draw();AU.jingle();
+          say(["The key fits. The lock turns heavily, and the door to room III gives way."],()=>go(WARDS[i].k));return;}
+        lockedDoor(S.done.includes('evidence')?["The door is locked.",{t:"There must be a key somewhere... maybe in the evidence room.",cls:'quote'}]
+          :"The door is locked. Is there a key somewhere?");return;}
+      go(WARDS[i].k);},
+    last(){if(S.done.length<2){
+        lockedDoor(S.done.includes('evidence')?"The door won't open. Something in the consultation room is still waiting for you."
+          :"The door is locked. Is there a key somewhere?");return;}
+      if(!S.flags.exitOpen){kpCode='';kpMsg='';view='keypad';draw(); /* code lock: see EXIT_CODE */
+        if(!S.flags.kpSeen){S.flags.kpSeen=1;save();
+          say(["It's closed. A keypad lock is next to the door.",
+            {t:"Starting with 24... Where have I seen this number before?",cls:'quote'},
+            {t:"Somewhere I've already been... a room full of numbers and labels.",cls:'quote'}]);}
+        return;}
+      exitThrough();},
+    /* keypad buttons: kp:0-9, kp:c (clear), kp:ok */
+    kp(k){if(kpMsg)return;
+      if(k==='c'){kpCode='';draw();return;}
+      if(k==='ok'){kpCheck();return;}
+      if(kpCode.length<4){kpCode+=k;AU.tone(1320,.05,'square',.025);draw();}}},
+  plates:{keypad(){return keypadSVG();}}
+};
+/* corridor: trying a locked door. The heavy door sound plays first; the text only starts once it has finished,
+   so the typing clacks don't drown it out. Clicking again while it plays does nothing. */
+let lockBusy=false;
+function lockedDoor(lines){if(lockBusy)return;lockBusy=true;
+  AU.lockedHeavy(()=>{lockBusy=false;if(S.scene==='hall')say(lines);});} /* text starts when the door sound ends */
+/* ---------- last door: code lock ---------- */
+const EXIT_CODE='24-0971'; /* the full code; "24-" is pre-typed, the player enters the last 4 digits */
+let kpCode='',kpMsg='';
+function exitThrough(){AU.door();say(["Finally you figured it out. You push the bar. It's one of the emergency exits, leading outside.","It's raining. You keep walking straight ahead and find yourself at a bus stop."],()=>go('bus'));}
+function kpCheck(){
+  if(kpCode.length<4){AU.bad();return;}
+  if('24-'+kpCode===EXIT_CODE){kpMsg='OPEN';S.flags.exitOpen=1;save();AU.ok();draw();
+    setTimeout(()=>{kpMsg='';view='room';draw();exitThrough();},900);}
+  else{kpMsg='ERROR';AU.bad();draw();kpFails++;
+    setTimeout(()=>{kpMsg='';kpCode='';if(view!=='keypad')return;draw();
+      /* hints that get more direct with every wrong code; the code is on the sign on the storage lockers in room II */
+      if(kpFails===2)say({t:"Twenty-four... I've seen that number before. Maybe I should look around the evidence room again.",cls:'quote'});
+      else if(kpFails>=3)say({t:S.flags.ev_sign?"The evidence room... the sign on the storage lockers. The case number started with 24.":"The evidence room. There was a sign taped to the storage lockers on the right... with a case number on it.",cls:'quote'});},900);}}
+let kpFails=0; /* wrong codes typed so far (resets with a new game, since the page state resets) */
+function keypadSVG(){
+  const mono='font-family="Courier New,monospace"',PX=380,PY=86,PW=240,PH=444;
+  let s=`<image data-bd="1" href="${CORRIDOR_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice" style="filter:blur(7px)"/>`+
+    `<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".62"/>`;
+  /* steel panel with screws */
+  s+=`<rect x="${PX+6}" y="${PY+8}" width="${PW}" height="${PH}" rx="10" fill="#000" opacity=".45"/>`+
+    `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="10" fill="#5b6164" stroke="${INK}" stroke-width="2"/>`+
+    `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="10" fill="#8a9094" filter="url(#noise)" opacity=".5"/>`;
+  [[PX+14,PY+14],[PX+PW-14,PY+14],[PX+14,PY+PH-14],[PX+PW-14,PY+PH-14]].forEach(([x,y])=>
+    s+=`<circle cx="${x}" cy="${y}" r="5" fill="#3d4245" stroke="${INK}" stroke-width="1"/><path d="M${x-3} ${y} h6" stroke="#1d2022" stroke-width="1.4"/>`);
+  /* display */
+  const shown='24-'+(kpCode+'____').slice(0,4),col=kpMsg==='ERROR'?'#e0463c':'#8fe08a';
+  s+=`<rect x="${PX+22}" y="${PY+34}" width="${PW-44}" height="70" rx="4" fill="#0c140e" stroke="${INK}" stroke-width="1.6"/>`+
+    `<text x="${PX+PW/2}" y="${PY+81}" ${mono} font-size="30" font-weight="700" letter-spacing="3" fill="${col}" text-anchor="middle">${kpMsg||shown}</text>`;
+  /* status light */
+  s+=`<circle cx="${PX+PW/2}" cy="${PY+124}" r="6" fill="${kpMsg==='OPEN'?'#6de06a':kpMsg==='ERROR'?'#e0463c':'#3a2020'}" stroke="${INK}" stroke-width="1.2"/>`;
+  /* buttons: 1-9, C 0 OK */
+  const keys=['1','2','3','4','5','6','7','8','9','c','0','ok'],bw=60,bh=58,gap=12,gx=PX+(PW-3*bw-2*gap)/2,gy=PY+150;
+  keys.forEach((k,i)=>{const x=gx+(i%3)*(bw+gap),y=gy+Math.floor(i/3)*(bh+gap),lab=k==='c'?'C':k==='ok'?'OK':k;
+    const face=k==='ok'?'#3f6b45':k==='c'?'#7a3b36':'#2f3336';
+    s+=`<g data-act="kp:${k}" class="hot"><rect x="${x}" y="${y+4}" width="${bw}" height="${bh}" rx="6" fill="#121416"/>`+
+      `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${face}" stroke="${INK}" stroke-width="1.6"/>`+
+      `<text x="${x+bw/2}" y="${y+bh/2+8}" ${mono} font-size="${k==='ok'?20:24}" font-weight="700" fill="#e6e1d2" text-anchor="middle">${lab}</text></g>`;});
+  return s;}
+/* typing on the keyboard also works while the keypad is open */
+document.addEventListener('keydown',e=>{if(S.scene!=='hall'||view!=='keypad'||kpMsg)return;
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();scenes.hall.act.kp(e.key);}
+  else if(e.key==='Backspace'){e.preventDefault();kpCode=kpCode.slice(0,-1);draw();}
+  else if(e.key==='Enter'){e.preventDefault();kpCheck();}
+  else if(e.key==='Escape'){view='room';draw();}});
+
+/* ======================= II - Forensic evidence room ======================= */
+/* click order: 0 car-parts cabinet -> 1 map -> 2 file on the wall -> 3 table items + locker (any order) */
+function evStep(){const f=S.flags;return !f.ev_paint?0:!f.ev_map?1:!f.ev_file?2:3;}
+const EV_HINT=["Something in the glass cabinet catches your eye first.",
+  "The map on the wall. Something on it is circled.",
+  "There is a file pinned to the wall. Read it first."];
+function evGate(need){const st=evStep();if(st<need){AU.bad();say(EV_HINT[st]);return false;}return true;}
+scenes.evidence={title:'Forensic evidence room',vig:false,
+  room(){let s=`<image href="${EVIDENCE_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>`;
+    s+='<rect width="1000" height="625" fill="#06100e" opacity=".10"/>';
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    const st=evStep();
+    s+=hot('map',4,62,188,258,st===1);
+    s+=hot('file',642,138,66,90,st===2);
+    s+=hot('locker',200,224,130,246,st===3&&!S.flags.ev_locker);
+    s+=hot('exhibit',10,326,220,200,st===0);
+    s+=hot('bag:bloodstain',426,356,64,36,st===3&&!S.flags.ev_bloodstain);
+    s+=hot('sign',888,164,88,84); /* sign taped to the storage lockers: EVIDENCE STORAGE UNIT - CASE NO. 24-0971 (the exit code) */
+    if(allSeen(EV_ALL))s+=hot('box',890,368,96,46,false); /* cardboard box on the right shelf (key to door III): only clickable once everything else in this room has been examined */
+    s+=arrows('out');
+    return s;},
+  enter(){if(S.flags.evVisited)return;S.flags.evVisited=1;save();
+    say(["You push the door open, hoping to finally find someone. A nurse, a doctor... anyone.",
+      "You find a messy room full of shelves, bags and labels.",
+      {t:"Hello? Is anybody here? I need a doctor...",cls:'quote'},
+      {t:"Where is everyone?",cls:'quote'}]);},
+  plates:{map(){return `<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".78"/>`+
+    `<image href="${MAP_IMG}" x="40" y="14" width="920" height="518" preserveAspectRatio="xMidYMid meet"/>`;}},
+  act:{out(){go('hall');},
+    map(){if(!evGate(1))return;mark('ev_map');view='map';draw();AU.paper();say(["A map of the Winstor region, pinned at the corners.",
+      "The Winstor Road bus stop has been circled - where the accident happened.",
+      {t:"I know this road. I've driven it more times than I can count... I kind of remember that I live close by, in the forest near this road. Looking around more might help me to remember.",cls:'quote'},
+      {t:"I know the city very well too, I grew up here.",cls:'quote'}]);},
+    file(){if(!evGate(2))return;mark('ev_file');say([{t:"MICHAEL TELSON, 24. Hit-and-run impact: around 02:45. Admitted 03:33. Pronounced dead 04:17. Cause of death: internal injuries.",cls:'doc'},
+      {t:"So this is the car that hit him. And they never found the driver... Maybe the colour was just too common. Half the town drives a dark blue car.",cls:'quote'}]);},
+    locker(){if(!evGate(3))return;
+      if(S.flags.ev_locker){say("The locker stands open. The dark jumper still hangs inside.");return;}
+      if(!S.items.includes('key')){S.flags.needKey=1;save();draw();
+        say(["Locked.",
+          {t:"I need a key. Maybe I missed something back in my room...",cls:'quote'},]);return;}
+      S.items=S.items.filter(i=>i!=='key');mark('ev_locker');hud();AU.jingle();AU.clank();
+      say(["The key fits. The lock turns with a dry click and the locker door swings open.",
+        "Inside hangs a dark jumper. In its pocket you find a bus ticket to Winstor City Hall. It dates back to 2017.12.14. - 3:30am.",
+        {t:"This must be Michael's jumper... He was waiting for the 3:30 bus to come.",cls:'quote'},
+        {t:"He was hit at around 02:45. He never got on it...",cls:'quote'},
+        {t:"It was a hit-and-run... Who left him there and why?",cls:'quote'}]);},
+    exhibit(){S.flags.ev_paint=1;save();draw();
+      say([{t:"In the cabinet there are a few vehicle parts: what looks like the broken left panel of a headlight and some flakes of blue car paint - probably from an accident.",cls:'doc'},
+        "Dark blue, metallic, factory finish.",
+        "Almost everyone in the city has a car in this colour for some reason - including you. It's very common."]);},
+    /* the sign with the case number: the code for the last door in the corridor */
+    sign(){S.flags.ev_sign=1;save();AU.paper();
+      say([{t:"EVIDENCE STORAGE UNIT - CASE NO. 24-0971",cls:'doc'},
+        {t:"Case 24-0971. Michael's case number for the forensic evidence.",cls:'quote'},
+        {t:"I should remember it.",cls:'quote'}]);},
+    /* hidden key: only there once everything else in this room has been examined, so room II can't be skipped */
+    box(){
+      if(S.flags.gotKey3){say("Just boxes of gloves and evidence bags.");return;}
+      if(!allSeen(EV_ALL)){say("A cardboard box full of disposable gloves.");return;}
+      S.flags.gotKey3=1;AU.paper();give('key3');save();draw();
+      say(["You lift the lid of the cardboard box. Under the gloves something glints.",
+        "A heavy key on a ring. A plastic tag hangs from it: III.",
+        {t:"Room three... the next door in the corridor.",cls:'quote'}]);},
+    bag(k){if(!evGate(3))return;S.flags['ev_'+k]=1;save();draw();
+      if(k==='bloodstain'){say("A small bloodstain recovered from the damaged vehicle. DNA analysis confirmed a male contributor, but no matching profile was found in the national database.");}
+    },
+  }
+};
+
+/* ======================= III - Consultation room ======================= */
+scenes.theatre={title:'Consultation room',vig:false,
+  room(){let s=`<image href="${THEATRE_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMaxYMid slice"/>`;
+    s+='<rect width="1000" height="625" fill="#06100e" opacity=".10"/>';
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    s+=hot('consent',398,356,88,42,!S.flags.th_consent); /* the sheet in the middle of the desk */
+    s+=hot('folder',326,362,80,34,S.flags.th_consent&&!S.flags.th_report); /* only glows once the consent form has been read */ /* the folder on the desk (left of the sheet): crumpled post-op report */
+    if(S.flags.th_consent)s+=hot('window',922,108,78,116,!S.flags.th_window); /* window on the right wall, only after the paper is read (stops above the exit arrow) */
+    s+=arrows('out');
+    return s;},
+  plates:{consent(){return consentSVG();},window(){return windowSVG();},report(){return reportSVG();}},
+  act:{out(){go('hall');},
+    consent(){S.flags.th_consent=1;save();view='consent';draw();AU.paper();dlgwrap.hidden=true;},
+    /* the folder: one crumpled sheet inside. The player drags across it to smooth it out (see reportSVG / rpApply) */
+    folder(){if(!S.flags.th_consent){say("A closed folder. But the sheet of paper lying in the middle of the desk catches your eye first.");return;} /* consent form first */
+      if(S.flags.th_reportFlat)rpT=[1,1,1,1];view='report';draw();AU.paper(); /* corners already pulled out are kept if you step back */
+      if(!S.flags.th_reportFlat&&rpAvg()===0)say(["You open the folder. There is only a single sheet inside - folded up and crumpled, as if someone wanted to throw it away.",
+        "Something is printed on it. You will have to pull it open by the corners to read it."]);},
+    window(){S.flags.th_window=1;
+      /* one-time jumpscare: the first time you look, the figure is already standing there, then vanishes */
+      figureShown=!S.flags.th_figure;
+      /* it stands with its back to you (no eyes); then the head snaps round, the eyes appear and the sting hits */
+      if(figureShown){S.flags.th_figure=1;AU.creep(FIG.eyesAt/1000,FIG.ms/1000); /* breathing, then a croak when the eyes open; silent once it vanishes */
+        setTimeout(()=>{if(!figureShown||view!=='window')return;
+          const e=stage.querySelector('#figEyes');if(!e)return;
+          stage.querySelectorAll('.figHead').forEach(h=>h.setAttribute('transform','rotate(7)')); /* head jerks the other way */
+          e.style.display='';},FIG.eyesAt);
+        setTimeout(()=>{figureShown=false;stage.querySelectorAll('#figure').forEach(f=>f.style.display='none');},FIG.ms);}
+      save();view='window';draw();
+      if(figureShown)say({t:"Wha...",cls:'quote'});}}, /* only on the first look */
+  /* stepping back from a close-up (first time only for each):
+     consent form -> Alan's monologue; window -> the dizzy spell slowly sets in */
+  onClose(was){
+    if(was==='consent'&&!S.flags.th_consentTalk){S.flags.th_consentTalk=1;save();
+      say([{t:"Consent to treatment... Alan Marsh. That's my name. That's my signature.",cls:'quote'},
+        {t:"Nightmares every night for nine years. I voluntarily went through surgery... to remove a memory?",cls:'quote'},
+        {t:"I wanted to forget one thing... but I forgot everything.",cls:'quote'},
+        /* the window is easy to miss: point the player at it if they haven't looked yet */
+        ...(S.flags.th_window?[]:["You look around helplessly, not knowing what else this room holds. But your stomach can't take much more of this."])]);}
+    if(was==='window'&&!S.flags.th_dizzy&&!dizzyRunning){dlgwrap.hidden=true;dizzySpell();}}
+};
+/* room counts as done (last door unlocks) once the paper and the window are seen and the dizzy spell has played out.
+   th_dizzy is set as soon as the spell starts, so it only ever plays once. */
+let dizzyRunning=false;
+function dizzySpell(){dizzyRunning=true;S.flags.th_dizzy=1;save();document.body.classList.add('busy'); /* player can't click, use items or leave while it plays */
+  dizzy(true);AU.tone(110,4.5,'sine',.07);AU.tone(114,4.5,'sine',.06);AU.tone(55,5,'sine',.08,.4);
+  setTimeout(()=>{if(S.scene!=='theatre'){dizzyRunning=false;return;} /* let the spiral build before the first line */
+    say(["Your legs feel heavy. You sink onto the cold folding chair.",
+      {t:"I'm not feeling well... I need to sit down for a few minutes.",cls:'quote'},
+      {t:"It was only three beers. That night.",cls:'quote'}],
+      ()=>{dizzy(false);
+        say("After a while the dizziness passes, and you slowly get up.",
+          ()=>{dizzyRunning=false;document.body.classList.remove('busy');draw();});});},1800);}
+/* dizzy spiral: the room orbits in a widening-then-narrowing spiral while it blurs and darkens.
+   amp eases from 0 to 1 (fade in) and back to 0 (fade out); every frame is computed here. */
+const DZ={amp:0,target:0,ph:0,last:0,raf:0,
+  period:6.5,   /* seconds for one full spiral (two loops) - higher = slower */
+  fadeIn:3.5,fadeOut:2.5};
+function dizzy(on){DZ.target=on?1:0;if(!DZ.raf){DZ.last=performance.now();DZ.raf=requestAnimationFrame(dizzyFrame);}}
+function dizzyStop(){cancelAnimationFrame(DZ.raf);DZ.raf=0;DZ.amp=DZ.target=DZ.ph=0;stage.style.transform=stage.style.filter='';}
+function dizzyFrame(now){
+  const dt=Math.min(.1,(now-DZ.last)/1000);DZ.last=now;DZ.ph+=dt;
+  const step=dt/(DZ.target?DZ.fadeIn:DZ.fadeOut);
+  DZ.amp=DZ.target?Math.min(1,DZ.amp+step):Math.max(0,DZ.amp-step);
+  if(!DZ.target&&DZ.amp===0){dizzyStop();return;}
+  const a=DZ.amp*DZ.amp*(3-2*DZ.amp), /* smoothstep so it creeps in and out */
+    p=(DZ.ph%DZ.period)/DZ.period,sw=Math.sin(Math.PI*p),ang=p*720,
+    r=a*(6+26*sw),tilt=a*(5*Math.sin(ang*Math.PI/180)-1.5*sw),sc=1+a*(.1+.06*sw);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    stage.style.transform=`rotate(${ang}deg) translateX(${r.toFixed(1)}px) rotate(${(tilt-ang).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+  stage.style.filter=`blur(${(a*(4+6*sw)).toFixed(1)}px) brightness(${(1-a*(.4+.2*sw)).toFixed(2)}) saturate(${(1-a*(.58+.22*sw)).toFixed(2)}) contrast(${(1+a*.25).toFixed(2)})`;
+  DZ.raf=requestAnimationFrame(dizzyFrame);}
+const FIG={x:612,y:196,s:1,         /* jumpscare figure pressed against the glass: centre of its head (scene coords), size */
+  ms:800,                        /* how long it stays visible after the window view opens (milliseconds) */
+  eyesAt:400};                    /* when it "turns its head" and the eyes appear (milliseconds after opening) */
+let figureShown=false;
+/* looking out of the consultation room window: beer room seen through a framed, grimy pane */
+function windowSVG(){
+  const X=170,Y=34,W=660,H=526,F=22; /* F = frame thickness */
+  let s=`<rect width="1000" height="625" fill="#2e2a20"/><rect width="1000" height="625" fill="#2e2a20" filter="url(#noise)"/>`;
+  const figT=`translate(${FIG.x} ${FIG.y}) scale(${FIG.s})`,figHide=figureShown?'':' style="display:none"';
+  /* view through the glass */
+  s+=`<clipPath id="paneClip"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#paneClip)">`+
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#050505"/>`+
+    `<image href="${BEERS_IMG}" x="${X}" y="${Y}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" style="filter:brightness(1.6) contrast(1.05)"/>`+
+    /* glass: cold tint, grime and two faint diagonal glints */
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#9fb6c2" opacity=".06"/>`+
+    `<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#cfc6ae" filter="url(#noise)" opacity=".35"/>`+
+    /* jumpscare (shown once by act.window): a bulky shadow creature pressed right up against the glass, filling the right
+       half of the window, cut off by the sill, one hand flat on the pane. Drawn above the grime so it stays inky black.
+       Local coords: centre of the head at 0,0 (FIG.x/FIG.y), scaled by FIG.s. */
+    `<filter id="figFuzz" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">`+ /* hairy, smoky edges */
+      `<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="7" result="n"/>`+
+      `<feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>`+
+      `<feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="3" result="n2"/>`+
+      `<feDisplacementMap in="d" in2="n2" scale="7" xChannelSelector="G" yChannelSelector="R"/><feGaussianBlur stdDeviation=".7"/></filter>`+
+    `<filter id="figGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>`+
+    `<filter id="figFog" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>`+
+    `<g id="figure"${figHide}><g transform="${figT}">`+
+      `<ellipse cx="140" cy="-2" rx="62" ry="72" fill="#d6dcd8" opacity=".07" filter="url(#figFog)"/>`+ /* breath-fog smear where the hand presses */
+      `<g filter="url(#figFuzz)" fill="#070302">`+
+        `<ellipse class="figHead" cx="0" cy="0" rx="48" ry="58" transform="rotate(-7)"/>`+ /* big head */
+        `<path d="M-24 38 L-26 80 L26 80 L24 38Z"/>`+ /* thick neck */
+        `<path d="M-26 62 C-72 70 -120 92 -134 150 L-152 440 L152 440 L134 150 C120 92 72 70 26 62Z"/>`+ /* broad sloping shoulders and chest, running off the bottom */
+        `<path d="M-126 120 Q-162 250 -158 440 L-120 440 Q-122 250 -100 140Z"/>`+ /* left arm hanging down */
+        /* right arm bent up, hand pressed flat against the glass beside its head */
+        `<path d="M92 92 L152 196 L184 178 L128 80Z"/><path d="M152 196 L184 178 L160 36 L126 44Z"/>`+
+        `<ellipse cx="142" cy="18" rx="30" ry="34"/>`+ /* palm */
+        `<path d="M122 -4 L104 -70 M136 -10 L128 -88 M151 -10 L158 -86 M164 -2 L186 -60 M120 30 L86 16" stroke="#070302" stroke-width="11" stroke-linecap="round" fill="none"/>`+ /* spread fingers + thumb */
+      `</g>`+
+      /* eyes: hidden until the head turns; white cores with a wide soft glow */
+      `<g id="figEyes" style="display:none">`+
+        `<circle cx="-19" cy="-6" r="13" fill="#fff" opacity=".55" filter="url(#figGlow)"/><circle cx="20" cy="-9" r="13" fill="#fff" opacity=".55" filter="url(#figGlow)"/>`+
+        `<ellipse cx="-19" cy="-6" rx="8" ry="7" fill="#fffaf0"/><ellipse cx="20" cy="-9" rx="8" ry="7" fill="#fffaf0"/></g>`+
+    `</g></g>`+
+    `<path d="M${X+60} ${Y+H} L${X+250} ${Y} L${X+300} ${Y} L${X+110} ${Y+H}Z" fill="#fff" opacity=".04"/>`+
+    `<path d="M${X+340} ${Y+H} L${X+530} ${Y} L${X+550} ${Y} L${X+360} ${Y+H}Z" fill="#fff" opacity=".03"/></g>`;
+  /* painted frame and sill (no inner bars) */
+  const frame='#c9bfa6',ink=`stroke="${INK}" stroke-width="1.6"`;
+  s+=`<path d="M${X-F} ${Y-F} H${X+W+F} V${Y+H+F} H${X-F}Z M${X} ${Y} V${Y+H} H${X+W} V${Y}Z" fill="${frame}" fill-rule="evenodd" ${ink}/>`;
+  s+=`<rect x="${X-F-16}" y="${Y+H+F-4}" width="${W+2*F+32}" height="22" fill="#b8ad93" ${ink}/>`;
+  s+=`<rect x="${X-F}" y="${Y-F}" width="${W+2*F}" height="${H+2*F}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/>`;
+  s+=`<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>`;
+  return s;}
+/* A4 consent form close-up (portrait, 1 : 1.414) over a blurred consultation room */
+function consentSVG(){
+  const X=293,Y=18,W=414,H=586,L=X+30,R=X+W-30,C=X+W/2;
+  const mono='font-family="Courier New,monospace"',serif='font-family="Georgia,Times New Roman,serif"',script='font-family="Brush Script MT,cursive"';
+  const para=(str,y,max,lh,size)=>`<text ${serif} font-size="${size}" fill="#24221d">`+
+    wrapLines(str,max).map((l,i)=>`<tspan x="${L}" y="${y+i*lh}">${esc(l)}</tspan>`).join('')+`</text>`;
+  const head=(n,t,y)=>`<text x="${L}" y="${y}" ${mono} font-size="9.5" font-weight="700" letter-spacing="1.6" fill="#1f3a4a">${n}. ${t}</text>`+
+    `<path d="M${L} ${y+5} H${R}" stroke="#1f3a4a" stroke-width=".7" opacity=".6"/>`;
+  const field=(lab,val,x,y)=>`<text x="${x}" y="${y}" ${mono} font-size="7.5" letter-spacing="1.2" fill="#77715f">${lab}</text>`+
+    `<text x="${x}" y="${y+13}" ${mono} font-size="11" font-weight="700" fill="#1d1b17">${esc(val)}</text>`;
+  let s=`<filter id="consBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>`+
+    `<image data-bd="1" href="${THEATRE_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMaxYMid slice" filter="url(#consBlur)"/>`+
+    `<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".62"/>`;
+  s+=`<g id="consDoc" transform="rotate(-.8 500 312)">`;
+  s+=`<rect x="${X+7}" y="${Y+8}" width="${W}" height="${H}" fill="#000" opacity=".4"/>`;
+  s+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#f3f0e6" stroke="#2b2a24" stroke-width="1"/>`;
+  s+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#f3f0e6" filter="url(#noise)" opacity=".35"/>`;
+  /* letterhead */
+  s+=`<circle cx="${L+13}" cy="${Y+33}" r="14" fill="none" stroke="#1f3a4a" stroke-width="1.6"/>`+
+    `<path d="M${L+13} ${Y+24} v18 M${L+4} ${Y+33} h18" stroke="#1f3a4a" stroke-width="3.2"/>`;
+  s+=`<text x="${L+36}" y="${Y+31}" ${serif} font-size="13" font-weight="700" letter-spacing="1.4" fill="#1f3a4a">WINSTOR GENERAL HOSPITAL</text>`+
+    `<text x="${L+36}" y="${Y+44}" ${serif} font-size="9" font-style="italic" fill="#4b5560">Department of Clinical Neuropsychiatry</text>`;
+  s+=`<text x="${R}" y="${Y+29}" ${mono} font-size="8" fill="#4b5560" text-anchor="end">FORM NP-7</text>`+
+    `<text x="${R}" y="${Y+41}" ${mono} font-size="8" fill="#4b5560" text-anchor="end">REF. 0319/26</text>`;
+  s+=`<path d="M${L} ${Y+56} H${R}" stroke="#1f3a4a" stroke-width="1.6"/><path d="M${L} ${Y+60} H${R}" stroke="#1f3a4a" stroke-width=".6"/>`;
+  /* title */
+  s+=`<text x="${C}" y="${Y+84}" ${serif} font-size="15" font-weight="700" letter-spacing="2.4" fill="#1d1b17" text-anchor="middle">CONSENT TO TREATMENT</text>`+
+    `<text x="${C}" y="${Y+100}" ${serif} font-size="10" font-style="italic" fill="#3d3a32" text-anchor="middle">Targeted Memory Suppression Procedure (TMS-3)</text>`;
+  /* 1. patient details */
+  s+=head(1,'PATIENT DETAILS',Y+124);
+  const c2=X+W/2+8;
+  s+=field('SURNAME, GIVEN NAME','MARSH, Alan',L,Y+142)+field('DATE OF BIRTH','1970.03.08. (56)',c2,Y+142);
+  s+=field('ADDRESS','14 Holloway Lane, Winstor',L,Y+168)+field('PATIENT NO.','0319',c2,Y+168);
+  s+=field('ADMITTED','2026.11.19.',L,Y+194)+field('PROCEDURE DATE','2026.11.20. 08:00',c2,Y+194);
+  /* 2. medical background */
+  s+=head(2,'MEDICAL BACKGROUND',Y+234);
+  s+=para('Diagnosis: F43.1 Post-traumatic stress disorder, chronic, following a traumatic event nine years ago (details withheld at the patient\'s request).',Y+252,78,12.5,9.8);
+  s+=para('The patient reports recurring nightmares every night since the event, severe insomnia, panic episodes and progressive social withdrawal. He has been unable to work and has become estranged from his family and loved ones. Prior treatment - psychotherapy (2018-2024), EMDR, sertraline and prazosin - brought no lasting improvement.',Y+284,78,12.5,9.8);
+  s+=`<text x="${L}" y="${Y+356}" ${mono} font-size="8.5" fill="#3d3a32">ALLERGIES: none known  -  BLOOD GROUP: 0 Rh+</text>`+
+    `<text x="${L}" y="${Y+369}" ${mono} font-size="8.5" fill="#3d3a32">CURRENT MEDICATION: sertraline 150 mg, prazosin 5 mg</text>`;
+  /* 3. declaration */
+  s+=head(3,'PATIENT DECLARATION',Y+396);
+  s+=para('I, the undersigned, confirm that the nature, risks and irreversible effects of the procedure have been explained to me, including the possible loss of related memories. I request that the memories connected to the event described above be removed. I give this consent voluntarily and of my own free will.',Y+414,78,12.5,9.8);
+  s+=`<rect x="${L}" y="${Y+482}" width="9" height="9" fill="none" stroke="#1d1b17" stroke-width="1"/>`+
+    `<path d="M${L+1} ${Y+486} l3 4 l6 -9" stroke="#24304a" stroke-width="1.8" fill="none"/>`+
+    `<text x="${L+16}" y="${Y+490}" ${serif} font-size="9.5" fill="#24221d">I have read and understood this form.</text>`;
+  /* signatures */
+  const sy=Y+534,mid=X+W/2;
+  s+=`<path d="M${L} ${sy} H${mid-14}" stroke="#2b2a24" stroke-width=".8"/><path d="M${mid+14} ${sy} H${R}" stroke="#2b2a24" stroke-width=".8"/>`;
+  s+=`<text x="${L+8}" y="${sy-6}" ${script} font-size="26" fill="#24304a">A. Marsh</text>`+
+    `<text x="${mid+22}" y="${sy-6}" ${script} font-size="22" fill="#24304a">H. Vance</text>`;
+  s+=`<text x="${L}" y="${sy+12}" ${mono} font-size="7.5" letter-spacing="1" fill="#77715f">PATIENT SIGNATURE - 2026.11.19.</text>`+
+    `<text x="${mid+14}" y="${sy+12}" ${mono} font-size="7.5" letter-spacing="1" fill="#77715f">ATTENDING PHYSICIAN</text>`;
+  /* hospital stamp */
+  s+=`<g transform="rotate(-14 ${R-38} ${sy-30})" opacity=".62">`+
+    `<circle cx="${R-38}" cy="${sy-30}" r="27" fill="none" stroke="#a3202a" stroke-width="2"/><circle cx="${R-38}" cy="${sy-30}" r="21" fill="none" stroke="#a3202a" stroke-width=".8"/>`+
+    `<text x="${R-38}" y="${sy-33}" ${mono} font-size="7" font-weight="700" fill="#a3202a" text-anchor="middle">WINSTOR</text>`+
+    `<text x="${R-38}" y="${sy-24}" ${mono} font-size="7" font-weight="700" fill="#a3202a" text-anchor="middle">APPROVED</text></g>`;
+  /* footer */
+  s+=`<path d="M${L} ${Y+H-24} H${R}" stroke="#2b2a24" stroke-width=".5" opacity=".5"/>`+
+    `<text x="${L}" y="${Y+H-12}" ${mono} font-size="7" letter-spacing="1.4" fill="#77715f">CONFIDENTIAL - MEDICAL RECORD</text>`+
+    `<text x="${R}" y="${Y+H-12}" ${mono} font-size="7" letter-spacing="1" fill="#77715f" text-anchor="end">PAGE 1 OF 1</text>`;
+  s+=`</g>`;
+  s+=lensSVG('consDoc');
+  return s;}
+/* magnifying lens: follows the pointer, shows the element with id `target` enlarged inside a circle (see moveLens) */
+function lensSVG(target){
+  return `<clipPath id="lensClip"><circle id="lensC" r="${LENS.r}"/></clipPath>`+
+    `<g id="lens" style="display:none" pointer-events="none">`+
+    `<circle id="lensShadow" r="${LENS.r+4}" fill="#000" opacity=".45"/>`+
+    `<g clip-path="url(#lensClip)"><circle id="lensBg" r="${LENS.r}" fill="#1a1712"/><use id="lensUse" href="#${target}"/></g>`+
+    `<circle id="lensRing" r="${LENS.r}" fill="none" stroke="#2b2a24" stroke-width="5"/>`+
+    `<circle id="lensGlint" r="${LENS.r-6}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".25"/></g>`;}
+const LENS={r:130,zoom:1.6}; /* lens radius (scene px) and magnification */
+function moveLens(e){
+  const lens=stage.querySelector('#lens');if(!lens)return;
+  const svg=lens.ownerSVGElement,m=svg.getScreenCTM();if(!m)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),x=p.x,y=p.y;
+  if(x<0||x>1000||y<0||y>625){lens.style.display='none';return;}
+  lens.style.display='';
+  ['lensC','lensShadow','lensBg','lensRing','lensGlint'].forEach(id=>{const c=svg.querySelector('#'+id);c.setAttribute('cx',x);c.setAttribute('cy',y);});
+  svg.querySelector('#lensUse').setAttribute('transform',`translate(${x} ${y}) scale(${LENS.zoom}) translate(${-x} ${-y})`);}
+stage.addEventListener('pointermove',moveLens);
+stage.addEventListener('pointerdown',moveLens);
+stage.addEventListener('pointerleave',()=>{const l=stage.querySelector('#lens');if(l)l.style.display='none';});
+
+/* ---------- room III: crumpled, folded post-operative report ----------
+   The sheet is folded and crumpled. Each of its 4 corners has a handle: the player grabs a corner and pulls it out to
+   where it belongs. The paper is drawn as 8 triangles (centre -> edge middle -> corner), each a clipped copy of the flat
+   sheet bent with an affine transform, so it folds along the creases as the corners move. A light turbulence filter adds
+   wrinkles that fade as the sheet is stretched out. rpApply() updates everything without redrawing the scene. */
+let rpT=[0,0,0,0],rpDrag=null,rpCrinkle=0; /* rpT[i] = how far corner i is pulled out (0 = scrunched, 1 = in place) */
+const RPF=[[293,18],[707,18],[707,604],[293,604]],RPO=[500,311], /* flat corners (TL,TR,BR,BL) and the centre of the sheet */
+  RPS=[[404,224],[590,212],[598,404],[410,410]];                   /* where the corners start: scrunched inwards, uneven */
+const RP={snap:.88,  /* let go of a corner past 88% of the way and it snaps into place */
+  creaseMin:.22};     /* how visible the creases stay once the sheet is flat (0-1) */
+const lerp2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const rpAvg=()=>(rpT[0]+rpT[1]+rpT[2]+rpT[3])/4;
+function rpPts(){const C=RPF.map((f,i)=>lerp2(RPS[i],f,rpT[i]));
+  const M=[0,1,2,3].map(i=>{const j=(i+1)%4;return lerp2(lerp2(C[i],C[j],.5),RPO,.3*(1-(rpT[i]+rpT[j])/2));}); /* edge middles, pulled in while scrunched */
+  return {C,M};}
+function rpTris(P){const T=[];for(let i=0;i<4;i++){const pm=(i+3)%4;T.push([RPO,P.M[pm],P.C[i]],[RPO,P.C[i],P.M[i]]);}return T;}
+const RP_FLAT=rpTris({C:RPF,M:[0,1,2,3].map(i=>lerp2(RPF[i],RPF[(i+1)%4],.5))});
+/* affine matrix taking flat triangle P onto bent triangle Q; r = area ratio (negative = that piece is folded over) */
+function aff(P,Q){const x0=P[0][0],y0=P[0][1],ux=P[1][0]-x0,uy=P[1][1]-y0,vx=P[2][0]-x0,vy=P[2][1]-y0,det=ux*vy-vx*uy;
+  const qux=Q[1][0]-Q[0][0],quy=Q[1][1]-Q[0][1],qvx=Q[2][0]-Q[0][0],qvy=Q[2][1]-Q[0][1];
+  const a=(qux*vy-qvx*uy)/det,c=(qvx*ux-qux*vx)/det,b=(quy*vy-qvy*uy)/det,d=(qvy*ux-quy*vx)/det;
+  return {m:`matrix(${[a,b,c,d,Q[0][0]-(a*x0+c*y0),Q[0][1]-(b*x0+d*y0)].map(n=>n.toFixed(4)).join(' ')})`,r:a*d-b*c};}
+/* fold shading: squashed pieces, folded-over pieces and every other fold face are darker while the sheet is scrunched */
+function rpShade(k,r){return Math.min(.34,Math.max(0,(1-Math.abs(r))*.22)+(k%2?.12:0)*(1-rpAvg())+(r<0?.14:0)).toFixed(3);} /* kept light: crumpled paper stays white, only the folds go grey */
+function rpApply(){const svg=stage.querySelector('svg');if(!svg||!svg.querySelector('#repWrap'))return;const P=rpPts();
+  rpTris(P).forEach((q,k)=>{const A=aff(RP_FLAT[k],q);svg.querySelector('#rpTri'+k).setAttribute('transform',A.m);svg.querySelector('#rpSh'+k).setAttribute('opacity',rpShade(k,A.r));});
+  P.C.forEach((c,i)=>{const h=svg.querySelector('#rpH'+i);h.setAttribute('transform',`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})`);h.style.display=rpT[i]>=1?'none':'';});
+  const e=1-rpAvg();
+  svg.querySelector('#rpCreases').setAttribute('opacity',(RP.creaseMin+(1-RP.creaseMin)*e).toFixed(3));
+  const b=svg.querySelector('#rpBall');b.setAttribute('opacity',rpBallOp().toFixed(3));b.setAttribute('transform',rpBallTr());
+  svg.querySelector('#repHint').setAttribute('opacity',e<=0?0:.85);}
+/* paper creases: the sheet is cut into a jittered triangle mesh; every facet gets a slightly lighter or darker tone and
+   many of the edges become sharp creases (a dark line with a thin highlight next to it), plus a few long creases running
+   across. That gives the angular, faceted look of real crumpled paper. Its opacity fades as the sheet is pulled flat. */
+function rpCreasesSVG(X,Y,W,H){const r=rng(319),cols=8,rows=11,g=[];
+  for(let j=0;j<=rows;j++){g.push([]);for(let i=0;i<=cols;i++){let x=X+W*i/cols,y=Y+H*j/rows;
+    if(i>0&&i<cols)x+=(r()-.5)*W/cols*.85;if(j>0&&j<rows)y+=(r()-.5)*H/rows*.85;g[j].push([x,y]);}}
+  const P=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;let f='',dk='',lt='';
+  const tri=(a,b,c)=>{const v=r();f+=`<polygon points="${P(a)} ${P(b)} ${P(c)}" fill="${v<.55?'#000':'#fff'}" opacity="${(v<.55?.04+r()*.3:.06+r()*.4).toFixed(3)}"/>`;};
+  const crease=(a,b)=>{dk+=`M${P(a)}L${P(b)}`;lt+=`M${(a[0]+.9).toFixed(1)},${(a[1]+.9).toFixed(1)}L${(b[0]+.9).toFixed(1)},${(b[1]+.9).toFixed(1)}`;};
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=g[j][i],b=g[j][i+1],c=g[j+1][i+1],d=g[j+1][i];
+    if(r()<.5){tri(a,b,c);tri(a,c,d);if(r()<.7)crease(a,c);}else{tri(a,b,d);tri(b,c,d);if(r()<.7)crease(b,d);}
+    if(i<cols-1&&r()<.55)crease(b,c);if(j<rows-1&&r()<.55)crease(c,d);}
+  for(let k=0;k<7;k++){const a=[X+r()*W,Y],b=[X+r()*W,Y+H],m=[X+W*(.25+r()*.5),Y+H*(.3+r()*.4)]; /* long creases, bent once */
+    if(k%2){a[0]=X;a[1]=Y+r()*H;b[0]=X+W;b[1]=Y+r()*H;}crease(a,m);crease(m,b);}
+  return `<g id="rpCreases" opacity="${(RP.creaseMin+(1-RP.creaseMin)*(1-rpAvg())).toFixed(3)}">${f}`+
+    `<path d="${dk}" stroke="#000" stroke-opacity=".28" stroke-width=".9" fill="none"/>`+
+    `<path d="${lt}" stroke="#fff" stroke-opacity=".6" stroke-width=".9" fill="none"/></g>`;}
+/* the crumpled paper ball you first see (like a real wad of printer paper): a lumpy sphere made of many angular facets.
+   Points sit on jittered rings around the centre and are joined into triangles; each facet gets a tilted "normal"
+   (sphere shape + random crumple) and is lit from the top left, so it reads as white paper with blue-grey creased
+   shadows. It fades out and shrinks as the corners are pulled, uncovering the folded sheet underneath. */
+const rpBallOp=()=>Math.max(0,1-rpAvg()*2.6);
+const rpBallTr=()=>`translate(500 312) scale(${(1-.35*Math.min(1,rpAvg()*2.6)).toFixed(3)})`;
+function rpBallSVG(){const r=rng(77),R=150,K=6,rings=[[[0,0]]];
+  for(let k=1;k<=K;k++){const n=7*k,off=0,ring=[]; /* rings share the same start angle so they zip together cleanly */
+    for(let i=0;i<n;i++){const a=off+(i+(r()-.5)*.7)/n*6.283,jit=k===K?.74+r()*.4:.8+r()*.4,rr=R*(k+.6)/(K+.6)*jit;ring.push([Math.cos(a)*rr,Math.sin(a)*rr*.9]);}
+    rings.push(ring);}
+  const L=[-.5,-.62,.6],ll=Math.hypot(...L),Ln=L.map(v=>v/ll);
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  const DARK=[96,104,122],LIGHT=[250,251,253];
+  let f='',cr='';const P=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const tri=(a,b,c)=>{const cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3,d2=Math.min(.97,(cx*cx+cy*cy)/(R*R));
+    let n=[cx/R+(r()-.5)*1.1,cy/R+(r()-.5)*1.1,Math.sqrt(1-d2)+(r()-.5)*.6];const nl=Math.hypot(...n);n=n.map(v=>v/nl);
+    const lum=Math.max(0,n[0]*Ln[0]+n[1]*Ln[1]+n[2]*Ln[2]),col=mix(DARK,LIGHT,Math.pow(lum,.7));
+    const fill=`rgb(${col.join(',')})`;
+    f+=`<polygon points="${P(a)} ${P(b)} ${P(c)}" fill="${fill}" stroke="${fill}" stroke-width=".8" stroke-linejoin="round"/>`;
+    const pc=.12+.45*Math.sqrt(d2);if(r()<pc)cr+=`M${P(a)}L${P(b)}`;if(r()<pc*.6)cr+=`M${P(b)}L${P(c)}`;};
+  for(let k=1;k<=K;k++){const A=rings[k-1],B=rings[k],nA=A.length,nB=B.length;
+    if(nA===1){for(let j=0;j<nB;j++)tri(A[0],B[j],B[(j+1)%nB]);continue;}
+    let i=0,j=0;while(i<nA||j<nB){ /* zip the inner and outer ring together into triangles */
+      if(j<nB&&(i>=nA||(j+1)/nB<=(i+1)/nA)){tri(A[i%nA],B[j],B[(j+1)%nB]);j++;}else{tri(A[i%nA],B[j%nB],A[(i+1)%nA]);i++;}}}
+  return `<g id="rpBall" pointer-events="none" opacity="${rpBallOp().toFixed(3)}" transform="${rpBallTr()}">`+
+    `<ellipse cx="14" cy="${R*.92}" rx="${R*1.05}" ry="${R*.2}" fill="#000" opacity=".55" filter="url(#repBlur)"/>`+
+    `${f}<path d="${cr}" stroke="#4a5163" stroke-opacity=".38" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`;}
+function reportSVG(){
+  const X=293,Y=18,W=414,H=586,L=X+30,R=X+W-30,C=X+W/2;
+  const mono='font-family="Courier New,monospace"',serif='font-family="Georgia,Times New Roman,serif"',script='font-family="Brush Script MT,cursive"';
+  const para=(str,y,max,lh,size)=>`<text ${serif} font-size="${size}" fill="#24221d">`+
+    wrapLines(str,max).map((l,i)=>`<tspan x="${L}" y="${y+i*lh}">${esc(l)}</tspan>`).join('')+`</text>`;
+  const head=(n,t,y)=>`<text x="${L}" y="${y}" ${mono} font-size="10" font-weight="700" letter-spacing="1.6" fill="#1f3a4a">${n}. ${t}</text>`+
+    `<path d="M${L} ${y+5} H${R}" stroke="#1f3a4a" stroke-width=".7" opacity=".6"/>`;
+  const field=(lab,val,x,y)=>`<text x="${x}" y="${y}" ${mono} font-size="7.5" letter-spacing="1.2" fill="#77715f">${lab}</text>`+
+    `<text x="${x}" y="${y+13}" ${mono} font-size="11" font-weight="700" fill="#1d1b17">${esc(val)}</text>`;
+  let s=`<filter id="repBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>`+
+    `<image data-bd="1" href="${THEATRE_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMaxYMid slice" filter="url(#repBlur)"/>`+
+    `<rect data-bd="1" width="1000" height="625" fill="#000" opacity=".66"/>`;
+  /* clip triangles in flat-sheet coordinates (grown by ~1px so no hairline gaps show between the pieces) */
+  RP_FLAT.forEach((t,k)=>{const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3;
+    const g=t.map(p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return `${(p[0]+dx/l*1.2).toFixed(1)},${(p[1]+dy/l*1.2).toFixed(1)}`;});
+    s+=`<clipPath id="rpClip${k}"><polygon points="${g.join(' ')}"/></clipPath>`;});
+  s+=`<defs><g id="repPaper">`;
+  s+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#f1eee4" stroke="#2b2a24" stroke-width="1"/>`;
+  s+=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="#f1eee4" filter="url(#noise)" opacity=".35"/>`;
+  /* letterhead */
+  s+=`<circle cx="${L+13}" cy="${Y+33}" r="14" fill="none" stroke="#1f3a4a" stroke-width="1.6"/>`+
+    `<path d="M${L+13} ${Y+24} v18 M${L+4} ${Y+33} h18" stroke="#1f3a4a" stroke-width="3.2"/>`+
+    `<text x="${L+36}" y="${Y+31}" ${serif} font-size="13" font-weight="700" letter-spacing="1.4" fill="#1f3a4a">WINSTOR GENERAL HOSPITAL</text>`+
+    `<text x="${L+36}" y="${Y+44}" ${serif} font-size="9" font-style="italic" fill="#4b5560">Department of Clinical Neuropsychiatry</text>`+
+    `<text x="${R}" y="${Y+29}" ${mono} font-size="8" fill="#4b5560" text-anchor="end">FORM NP-12</text>`+
+    `<text x="${R}" y="${Y+41}" ${mono} font-size="8" fill="#4b5560" text-anchor="end">REF. 0319/26</text>`+
+    `<path d="M${L} ${Y+56} H${R}" stroke="#1f3a4a" stroke-width="1.6"/><path d="M${L} ${Y+60} H${R}" stroke="#1f3a4a" stroke-width=".6"/>`;
+  s+=`<text x="${C}" y="${Y+86}" ${serif} font-size="15" font-weight="700" letter-spacing="2.4" fill="#1d1b17" text-anchor="middle">POST-OPERATIVE REPORT</text>`+
+    `<text x="${C}" y="${Y+102}" ${serif} font-size="10" font-style="italic" fill="#3d3a32" text-anchor="middle">Targeted Memory Suppression Procedure (TMS-3)</text>`;
+  /* 1. patient / procedure */
+  const c2=X+W/2+8;
+  s+=head(1,'PATIENT',Y+126);
+  s+=field('SURNAME, GIVEN NAME','MARSH, Alan',L,Y+144)+field('PATIENT NO.','0319',c2,Y+144);
+  s+=field('PROCEDURE DATE','2026.11.20. 08:00',L,Y+170)+field('SURGEON','Dr. H. Vance',c2,Y+170);
+  /* 2. course of the procedure */
+  s+=head(2,'COURSE OF PROCEDURE',Y+208);
+  s+=para('Procedure commenced at 08:12. During the suppression phase the targeting failed: the selected memory could not be isolated. Instead, the procedure suppressed the patient\'s other autobiographical memories - the worst-case outcome listed on Form NP-7. The targeted memory itself appears to have remained intact.',Y+226,72,13,10.2);
+  /* 3. outcome */
+  s+=head(3,'POST-OPERATIVE STATUS',Y+306);
+  s+=para('The sudden loss proved too great a shock for the patient\'s body. At 09:47 he lost consciousness and has not regained it. GCS 3/15. No response to verbal or painful stimuli. Ventilated in intensive care.',Y+324,72,13,10.2);
+  s+=`<text x="${L}" y="${Y+384}" ${mono} font-size="10" font-weight="700" fill="#1d1b17">DIAGNOSIS: POST-OPERATIVE COMA</text>`+
+    `<text x="${L}" y="${Y+400}" ${mono} font-size="10" font-weight="700" fill="#1d1b17">PROGNOSIS: UNCERTAIN</text>`;
+  s+=para('EEG shows persistent, repetitive activity in memory-related regions - the same pattern recurring in cycles. Family informed 2026.11.20. 14:30.',Y+424,72,13,10.2);
+  /* signature + CRITICAL stamp + a doctor's handwritten note in the margin */
+  const sy=Y+520;
+  s+=`<path d="M${C+14} ${sy} H${R}" stroke="#2b2a24" stroke-width=".8"/><text x="${C+24}" y="${sy-6}" ${script} font-size="22" fill="#24304a">H. Vance</text>`+
+    `<text x="${C+14}" y="${sy+12}" ${mono} font-size="7.5" letter-spacing="1" fill="#77715f">ATTENDING PHYSICIAN</text>`;
+  s+=`<g transform="rotate(-9 ${L+70} ${sy-14})" opacity=".7"><rect x="${L+6}" y="${sy-34}" width="128" height="34" fill="none" stroke="#a3202a" stroke-width="2.4"/>`+
+    `<text x="${L+70}" y="${sy-10}" ${mono} font-size="17" font-weight="700" letter-spacing="3" fill="#a3202a" text-anchor="middle">CRITICAL</text></g>`;
+  s+=`<text x="${L+4}" y="${sy+40}" ${script} font-size="17" fill="#8e1b20" transform="rotate(-2 ${L} ${sy+40})">Same dream, over and over? - H.V.</text>`;
+  s+=`<text x="${L}" y="${Y+H-12}" ${mono} font-size="7" letter-spacing="1.4" fill="#77715f">CONFIDENTIAL - MEDICAL RECORD</text>`+
+    `<text x="${R}" y="${Y+H-12}" ${mono} font-size="7" letter-spacing="1" fill="#77715f" text-anchor="end">PAGE 1 OF 1</text>`;
+  s+=rpCreasesSVG(X,Y,W,H)+`</g></defs>`;
+  /* the 8 bent pieces of the sheet + their fold shading; the wrinkle filter goes over the whole sheet */
+  const P=rpPts();s+=`<g id="repWrap">`;
+  rpTris(P).forEach((q,k)=>{const A=aff(RP_FLAT[k],q);
+    s+=`<g id="rpTri${k}" transform="${A.m}"><g clip-path="url(#rpClip${k})"><use href="#repPaper"/>`+
+      `<rect id="rpSh${k}" x="${X}" y="${Y}" width="${W}" height="${H}" fill="#000" opacity="${rpShade(k,A.r)}"/></g></g>`;});
+  s+=`</g>`;
+  s+=rpBallSVG();
+  /* corner handles: grab and pull outwards */
+  P.C.forEach((c,i)=>{s+=`<g id="rpH${i}" data-corner="${i}" transform="translate(${c[0].toFixed(1)} ${c[1].toFixed(1)})" style="cursor:grab${rpT[i]>=1?';display:none':''}">`+
+    `<circle r="30" fill="#fff" fill-opacity="0"/><circle r="15" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="3"/><circle r="4.5" fill="#000" fill-opacity=".5"/><circle r="13" fill="#f4ead2" fill-opacity=".18" stroke="#f4ead2" stroke-width="2" class="pulse"/><circle r="4" fill="#f4ead2"/></g>`;});
+  if(S.flags.th_reportFlat)s+=lensSVG('repWrap'); /* once the sheet is flat: magnifying lens, like on the consent form */
+  s+=`<text id="repHint" x="500" y="616" ${mono} font-size="12" letter-spacing="2.5" fill="#cfc8b8" text-anchor="middle" pointer-events="none" opacity="${rpAvg()>=1?0:.85}">GRAB THE 4 CORNERS AND PULL THE PAPER OUT</text>`;
+  setTimeout(rpApply,0); /* sets the wrinkle strength for the current state */
+  return s;}
+/* pulling a corner: the corner follows the pointer along its path from scrunched to flat */
+const rpSvgPt=e=>{const svg=stage.querySelector('svg');return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());};
+stage.addEventListener('pointerdown',e=>{if(S.scene!=='theatre'||view!=='report'||cine||dizzyRunning)return;
+  const h=e.target.closest('[data-corner]');if(!h)return;const i=+h.dataset.corner;if(rpT[i]>=1)return;
+  rpDrag={i};h.style.cursor='grabbing';AU.init();AU.crinkle();e.preventDefault();});
+window.addEventListener('pointermove',e=>{if(!rpDrag)return;if(view!=='report'){rpDrag=null;return;}
+  const i=rpDrag.i,p=rpSvgPt(e),s0=RPS[i],f=RPF[i],dx=f[0]-s0[0],dy=f[1]-s0[1];
+  const t=Math.max(0,Math.min(1,((p.x-s0[0])*dx+(p.y-s0[1])*dy)/(dx*dx+dy*dy)));
+  rpCrinkle+=Math.abs(t-rpT[i]);if(rpCrinkle>.05){rpCrinkle=0;AU.crinkle();}
+  rpT[i]=t;rpApply();if(t>=.99)rpLock(i);});
+window.addEventListener('pointerup',()=>{if(!rpDrag)return;const i=rpDrag.i;rpDrag=null;
+  if(rpT[i]>=RP.snap)rpLock(i);else{const h=stage.querySelector('#rpH'+i);if(h)h.style.cursor='grab';}});
+/* a corner snaps into place; when all four are in place the sheet is flat and readable */
+function rpLock(i){rpDrag=null;rpT[i]=1;rpApply();AU.crinkle();AU.tone(170,.07,'triangle',.05);
+  if(rpAvg()>=1)rpDone();}
+/* sheet fully stretched out: the reveal */
+function rpDone(){if(S.flags.th_reportFlat)return;S.flags.th_reportFlat=1;S.flags.th_report=1;save();
+  setTimeout(()=>say(["The paper is flat now, still covered in creases. A post-operative report.",
+    {t:"Alan Marsh. Patient 0319. That's me again...",cls:'quote'},
+    {t:"\"The targeting failed.\" It didn't take that one memory... it took everything else instead.",cls:'quote'},
+    {t:"And the one thing I wanted gone is still there.",cls:'quote'},
+    {t:"\"The patient has not regained consciousness. No response.\" Coma?",cls:'quote'},
+    {t:"That can't be right. I'm standing here. I can feel the paper in my hands...",cls:'quote'},
+    {t:"...Can I?",cls:'quote'}],()=>draw()),500);}
+
+/* ======================= IV - BUS STOP ======================= */
+scenes.bus={title:'',vig:false,
+  room(){let s=`<image href="${BUS_IMG}" x="0" y="0" width="1000" height="625" preserveAspectRatio="xMidYMid slice"/>`;
+    const r=rng(21);let rain='';
+    for(let i=0;i<140;i++){const x=r()*1000,y=r()*625;rain+=`M${x.toFixed(0)} ${y.toFixed(0)} l-4 14 `;}
+    s+=`<path d="${rain}" stroke="#7f949a" stroke-width="1.1" opacity=".22" pointer-events="none"/>`;
+    if(!S.flags.walked)s+=hot('him',550,284,76,204,true); /* 1st click: he speaks. 2nd click: you walk towards him */
+    s+='<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>';
+    return s;},
+  enter(){if(S.flags.walked){go('end');return;} /* reloaded mid-ending: skip to the end screen */
+    if(S.flags.busIn)return;S.flags.busIn=1;save();
+    say(["In the dark, you can see a blurry figure under the shelter. You don't see his face, but you do know him.",
+      "He does not look surprised to see you."]);},
+  act:{him(){if(S.flags.spoke){if(dlgwrap.hidden)scenes.bus.act.walk();return;} /* clicking him again (after his lines) starts the ending */
+      S.flags.spoke=1;save();draw();
+      say([{t:"You just left me there.",cls:'them'},
+        {t:"You were trying to save yourself.",cls:'them'},
+        {t:"You are trying to save yourself again - but this one is different.",cls:'them'}]);},
+    walk(){S.flags.walked=1;save();cine=true;draw();AU.steps(5);
+      say(["You start walking towards him. You know he is right. You made a mistake. You should have stopped. You shouldn't have drunk.",
+        {t:"I'm sorry. I'm so sorry. I should never have gotten into my car that night...",cls:'quote'},
+        "You are ready to face the truth. Nine years have passed, but the regret remains.",
+        "Then you hear it. An engine, brakes, tires screeching."],crashSequence);}}
+};
+/* ---------- ending cinematics ---------- */
+let cine=false,outroBus=null,endTimer=0; /* cine = player input locked during the ending */
+const $fx=()=>document.getElementById('fx');
+/* only the headlight glow growing in from the left + engine + screeching brakes, then a hard cut to black
+   with a loud thud (the car hitting Alan - never shown), then the end screen */
+function crashSequence(){cine=true;const fx=$fx();AU.crash();
+  fx.className='crash';fx.innerHTML='<div class="glare"></div>';
+  setTimeout(()=>{fx.innerHTML='<div style="position:absolute;inset:0;background:#000"></div>';},2400);
+  setTimeout(()=>{go('end');fx.className='';fx.innerHTML='';},6400);} /* ~4s of black silence after the thud before the end screen + music */
+/* waking up again: everything is wiped and the game starts over from room 1 with an eye-opening animation */
+function restartLoop(){clearTimeout(endTimer);
+  if(outroBus&&AU.c){const t=AU.c.currentTime;outroBus.gain.setValueAtTime(outroBus.gain.value,t);outroBus.gain.linearRampToValueAtTime(0,t+2.5);}
+  outroBus=null;wipe();S=fresh();openEyes();}
+/* eye-opening animation into room 0319 (new game from the title, and every restart of the loop) */
+function openEyes(){S.scene='wake';view='room';save();cine=true;clearTimeout(endTimer);
+  const fx=$fx();fx.className='eyes';fx.innerHTML='<div class="lid top"></div><div class="lid bot"></div>';
+  stage.classList.add('waking');draw();
+  setTimeout(()=>{fx.className='';fx.innerHTML='';stage.classList.remove('waking');cine=false;scenes.wake.enter();},4600);}
+
+/* ======================= END ======================= */
+/* after the crash: three pages of text over black while the outro plays. The player turns the pages with the arrow
+   (or Enter / Space / right arrow); after the last page Alan wakes up in room 0319 again and everything starts over.
+   page 0: 04:17 + "Now you know how the road ends"
+   page 1: the clue - you are in a coma, stuck in this one night
+   page 2: where the world of the game comes from - room 0319, the case number, the evidence are all things Alan read and
+           watched in the news for nine years, afraid of being caught; his comatose mind builds the hospital out of those
+           fragments (not time travel, not another world) */
+let endPage=0;
+const END_PAGES=[
+  [['t','04:17',250],['s','Now you know how the road ends.',322]],
+  [['t','You remain in a coma.',190],['s','You wanted to erase one night so badly - and now it is the only thing you have left.',270],
+   ['s','Again and again you walk the same corridors, until you face what you did.',390]],
+  [['t','Room 0319. Case 24-0971.',120],['s','For nine years you followed every report about the accident - every article, every broadcast, every case number.',190],
+   ['s','Terrified that one day they would come for you, you learned it all by heart.',320],
+   ['s','Now your mind builds a hospital out of those fragments - half recollection, half dream - and there is no door out of it.',412]]];
+scenes.end={title:'',vig:false,
+  room(){let s=`<rect width="1000" height="625" fill="#000"/>`;const page=END_PAGES[endPage];
+    /* lines fade in one after the other, then the arrow appears */
+    page.forEach(([kind,txt,y],i)=>{const d=.4+i*1.4;
+      s+=`<g style="opacity:0;animation:endIn 2.4s ease ${d}s forwards">`+
+        (kind==='t'?`<text x="500" y="${y}" class="endT">${esc(txt)}</text>`:T(txt,500,y,50,36,'endS','middle'))+`</g>`;});
+    const ad=.4+page.length*1.4;
+    s+=`<g data-act="next" class="endNext" style="opacity:0;animation:endIn 1.6s ease ${ad}s forwards">`+
+      `<rect x="790" y="530" width="180" height="70" fill="#fff" fill-opacity="0"/>`+
+      `<text x="890" y="572" class="endNextT">Continue</text>`+
+      `<path d="M908 552 L930 565 L908 578" fill="none" stroke="#d4cab4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s+=`<rect width="1000" height="625" fill="url(#vig)" pointer-events="none"/>`;
+    return s;},
+  enter(){cine=false;endPage=0;clearTimeout(endTimer);outroBus=AU.outro();draw();},
+  act:{next(){if(endPage<END_PAGES.length-1){endPage++;draw();}else{cine=true;restartLoop();}}}
+};
+/* keyboard: Enter / Space / right arrow turns the page too */
+document.addEventListener('keydown',e=>{if(S.scene!=='end'||cine)return;if(['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();AU.click();scenes.end.act.next();}});
+
+/* hold SPACE to reveal every clickable spot in the current room; they stay highlighted while the key is held.
+   Not while typing in the notebook, and not on the end screen (there SPACE turns the page). */
+const revealOff=()=>document.body.classList.remove('reveal');
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||S.scene==='end')return;
+  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+  e.preventDefault();document.body.classList.add('reveal');});
+document.addEventListener('keyup',e=>{if(e.code==='Space')revealOff();});
+window.addEventListener('blur',revealOff); /* key released while the window had no focus */
+
+/* ===== DEV SHORTCUTS (testing only, DELETE before release): R = jump to room 2, T = jump to room 3, Z = room 3 done (corridor, last door) ===== */
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k!=='r'&&k!=='t'&&k!=='z')return;if(cine)return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target&&e.target.tagName==='TEXTAREA')return; /* don't trigger while typing in the notebook */
+  clearInterval(ti);typing=false;dq=[];dcb=null;dlgwrap.hidden=true;AU.init();
+  /* room 1 done */
+  ['woke','wallet','chart','sawBell','sawCal','sawClock','sawTv','gotFamily'].forEach(f=>S.flags[f]=1);
+  if(k==='r'){go('evidence');return;}
+  /* room 2 done: every object seen, key found and used, door to room 3 unlocked */
+  [...EV_ALL,'evVisited','needKey','gotKey','gotKey3','door3Open'].forEach(f=>S.flags[f]=1);
+  S.items=S.items.filter(i=>i!=='key'&&i!=='key3');
+  if(!S.done.includes('evidence'))S.done.push('evidence');
+  if(k==='t'){go('theatre');return;}
+  /* room 3 done: paper read, window seen (jumpscare + dizzy spell already played) -> back in the corridor */
+  [...TH_ALL,'th_consentTalk','th_figure'].forEach(f=>S.flags[f]=1);
+  if(!S.done.includes('theatre'))S.done.push('theatre');
+  go('hall');});
+/* ===== END DEV SHORTCUT ===== */
+
+go('title');
+})();
+</script>
+</body>
+</html>
