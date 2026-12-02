@@ -28,7 +28,7 @@ jobs:
           mkdir _site
           cp -r docs/. _site/
           mkdir _site/what-stays-with-you
-          cp -r "What-stays-with-you/." _site/what-stays-with-you/
+          cp -r "The anatomy of a dream/." _site/what-stays-with-you/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
