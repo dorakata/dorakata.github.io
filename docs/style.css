@@ -1255,3 +1255,233 @@ footer{
         display:none;
     }
 }
+
+/* MOME page */
+
+.semester{
+    margin-top:clamp(50px, 6vw, 100px);
+}
+
+.semester-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:24px;
+    padding-top:20px;
+    border-top:2px solid var(--red);
+}
+
+.semester h2,
+.work h3,
+.semester-sub{
+    font-family:'Bebas Neue',sans-serif;
+}
+
+.semester h2{
+    font-size:var(--fs-heading);
+    line-height:.95;
+}
+
+.semester-intro{
+    max-width:65ch;
+    margin-top:16px;
+    line-height:1.6;
+}
+
+.work{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:clamp(24px, 3vw, 48px);
+    align-items:start;
+    margin-top:40px;
+    padding:clamp(18px, 2.2vw, 32px);
+    background:var(--cardbg);
+}
+
+.work--large .work-media{
+    grid-column:1 / -1;
+}
+
+.work-strip{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:12px;
+}
+
+.work-course{
+    color:#a8a8a8;
+    font-size:var(--fs-small);
+    letter-spacing:1px;
+    text-transform:uppercase;
+}
+
+.work h3,
+.semester-sub{
+    font-size:var(--fs-title);
+}
+
+.work h3{
+    margin:10px 0 14px;
+}
+
+.semester-sub{
+    margin:clamp(40px, 4vw, 64px) 0 24px;
+}
+
+.work h4{
+    margin:22px 0 8px;
+    font-size:var(--fs-small);
+    letter-spacing:1px;
+}
+
+.work--large h4:first-child{
+    margin-top:0;
+}
+
+.work-text p,
+.work-text li{
+    line-height:1.6;
+}
+
+.work-text p + p{
+    margin-top:12px;
+}
+
+.work-text .work-course{
+    line-height:1.4;
+}
+
+.work-text ul{
+    padding-left:18px;
+}
+
+.work-text li + li{
+    margin-top:6px;
+}
+
+.work-link{
+    display:inline-block;
+    margin-top:24px;
+    color:var(--text);
+    font-size:var(--fs-small);
+    font-weight:600;
+    text-underline-offset:4px;
+}
+
+.work-link:hover{
+    color:var(--red-text);
+}
+
+.card--static:hover{
+    transform:none;
+    box-shadow:none;
+}
+
+.semester-also{
+    margin-top:32px;
+    font-size:var(--fs-small);
+    line-height:1.6;
+}
+
+@media (max-width:768px){
+
+    .work{
+        grid-template-columns:1fr;
+    }
+}
+
+/* Placeholders: delete .work-empty and .todo when everything is filled in */
+
+.work-empty{
+    display:grid;
+    place-items:center;
+    aspect-ratio:16 / 10;
+    height:100%;
+    width:100%;
+    padding:16px;
+    border:1px dashed #666;
+    font-size:var(--fs-tiny);
+    letter-spacing:1px;
+    text-align:center;
+}
+
+.work--large .work-empty{
+    aspect-ratio:2 / 1;
+}
+
+.todo{
+    background:var(--red);
+    color:var(--on-red);
+}
+
+/* Semester selector */
+
+.semester-nav{
+    display:flex;
+    gap:clamp(20px, 3vw, 44px);
+    margin-top:40px;
+    overflow-x:auto;
+    background:var(--bg);
+    border-bottom:1px solid #333;
+}
+
+.semester-nav a{
+    flex-shrink:0;
+    padding:14px 0 11px;
+    border-bottom:3px solid transparent;
+    color:var(--text);
+    font-size:var(--fs-tiny);
+    text-decoration:none;
+}
+
+.semester-nav a:focus-visible{
+    outline-offset:-2px;
+}
+
+.semester-nav strong{
+    display:block;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:var(--fs-title);
+    font-weight:400;
+    line-height:1;
+}
+
+.semester-nav a:hover{
+    color:var(--red-text);
+}
+
+.semester-nav a[aria-current]{
+    border-bottom-color:var(--red);
+}
+
+.semester{
+    scroll-margin-top:24px;
+}
+
+.work-text p:not(.work-course),
+.work-text li{
+    font-size:var(--fs-body);
+    line-height:1.6;
+}
+
+.work-text p + p{
+    margin-top:20px;
+}
+
+@media (min-width:769px){
+
+    .work{
+        grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr);
+        gap:clamp(30px, 4vw, 60px);
+    }
+}
+
+.work-text ol{
+    margin:12px 12px 28px;
+    padding-left:24px;
+}
+
+.work-media > .case-img + .case-img{
+    margin-top:32px;
+}
